@@ -1,4 +1,7 @@
 package cl.duoc.fotolumen.model;
+import  cl.duoc.fotolumen.model.Resumible;
+import cl.duoc.fotolumen.model.ReservaFoto;
+import cl.duoc.fotolumen.model.Cliente;
 
 public class Producto extends ReservaFoto implements Resumible{
 

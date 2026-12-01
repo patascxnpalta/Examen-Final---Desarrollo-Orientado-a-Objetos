@@ -1,5 +1,7 @@
 package cl.duoc.fotolumen.model;
 
+import cl.duoc.fotolumen.model.Cliente;
+
 public abstract class ReservaFoto {
 
     //atributos
