@@ -1,6 +1,6 @@
-package main.java.cl.duoc.fotolumen.model;
+package cl.duoc.fotolumen.model;
 
-import main.java.cl.duoc.fotolumen.model.Cliente;
+import cl.duoc.fotolumen.model.Cliente;
 
 public abstract class ReservaFoto {
 

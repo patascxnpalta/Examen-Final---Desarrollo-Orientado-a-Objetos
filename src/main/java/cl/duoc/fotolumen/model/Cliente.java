@@ -1,4 +1,4 @@
-package main.java.cl.duoc.fotolumen.model;
+package cl.duoc.fotolumen.model;
 
 public class Cliente {
 

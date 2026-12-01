@@ -1,7 +1,7 @@
-package main.java.cl.duoc.fotolumen.dao;
+package cl.duoc.fotolumen.dao;
 
-import main.java.cl.duoc.fotolumen.model.ReservaFoto;
-import main.java.cl.duoc.fotolumen.dao.PersistenciaException;
+import cl.duoc.fotolumen.model.ReservaFoto;
+import cl.duoc.fotolumen.dao.PersistenciaException;
 import java.util.List;
 
 public interface ReservaDAO {

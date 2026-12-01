@@ -1,4 +1,4 @@
-package main.java.cl.duoc.fotolumen.dao;
+package cl.duoc.fotolumen.dao;
 
 import java.io.Serial;
 

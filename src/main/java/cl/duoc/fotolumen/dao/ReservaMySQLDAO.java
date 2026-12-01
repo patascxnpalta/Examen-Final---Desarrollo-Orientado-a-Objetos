@@ -1,7 +1,9 @@
-package main.java.cl.duoc.fotolumen.dao;
+package cl.duoc.fotolumen.dao;
 
 import cl.duoc.fotolumen.conexion.ConexionBD;
-import main.java.cl.duoc.fotolumen.model.ReservaFoto;
+import cl.duoc.fotolumen.model.ReservaFoto;
+import cl.duoc.fotolumen.dao.ReservaDAO;
+import cl.duoc.fotolumen.dao.PersistenciaException;
 
 import java.sql.Connection;
 import java.sql.ResultSet;
