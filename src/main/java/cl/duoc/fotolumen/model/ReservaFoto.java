@@ -1,6 +1,6 @@
 package cl.duoc.fotolumen.model;
 
-public abstract class ReservaFoto implements Resumible{
+public abstract class ReservaFoto {
 
     //atributos
     private final String codigo;
