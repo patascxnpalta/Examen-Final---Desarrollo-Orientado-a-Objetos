@@ -1,4 +1,7 @@
-package main.java.cl.duoc.fotolumen.conexion;
+package cl.duoc.fotolumen.conexion;
+
+
+
 import java.sql.*;
 
 
