@@ -1,15 +1,19 @@
-package main.java.cl.duoc.fotolumen.dao;
+package cl.duoc.fotolumen.dao;
 
 import cl.duoc.fotolumen.model.ReservaFoto;
 import java.util.List;
 
-public interface ReservaDao {
+public interface ReservaDAO {
 
+    // Obtiene TODAS las reservas registradas, lanza PersinciaException si el acceso a datos falla
     List<cl.duoc.fotolumen.model.ReservaFoto> obtenerTodos() throws PersistenciaException;
 
+    // Guarda en la fuente de datos la reserva nueva
     void inserta(ReservaFoto reservaFoto) throws PersistenciaException;
 
+    // Actualiza los datos de una reserva ya existente
     void actualizar(ReservaFoto reservaFoto) throws PersistenciaException;
 
+    // Elimina la reserva asociada al código que se indique
     void eliminar(int codigo) throws PersistenciaException;
 }
