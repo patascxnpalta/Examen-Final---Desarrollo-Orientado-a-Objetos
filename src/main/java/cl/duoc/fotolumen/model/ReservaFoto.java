@@ -1,10 +1,11 @@
-package cl.duoc.fotolumen.model;
+package main.java.cl.duoc.fotolumen.model;
 
-import cl.duoc.fotolumen.model.Cliente;
+import main.java.cl.duoc.fotolumen.model.Cliente;
 
 public abstract class ReservaFoto {
 
     //atributos
+    private int id;
     private final String codigo;
     private String descripcion;
     private int cantSesiones;
@@ -12,6 +13,17 @@ public abstract class ReservaFoto {
     private Cliente cliente;
 
     // Constructor
+
+    public int getId() {
+        return id;
+    }
+    public void setId(int id) {
+        if (id < 0) {
+            throw new IllegalArgumentException("El identificador no puede ser negativo.");
+        }
+        this.id = id;
+    }
+
     public ReservaFoto(String codigo, String descripcion, int cantSesiones,
                        String estado, Cliente cliente) {
         this.codigo = validarCodigo(codigo);

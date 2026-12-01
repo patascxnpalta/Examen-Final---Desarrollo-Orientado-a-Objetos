@@ -1,7 +1,7 @@
-package cl.duoc.fotolumen.model;
-import cl.duoc.fotolumen.model.ReservaFoto;
-import cl.duoc.fotolumen.model.Resumible;
-import cl.duoc.fotolumen.model.Cliente;
+package main.java.cl.duoc.fotolumen.model;
+import main.java.cl.duoc.fotolumen.model.ReservaFoto;
+import main.java.cl.duoc.fotolumen.model.Resumible;
+import main.java.cl.duoc.fotolumen.model.Cliente;
 
 public class Retrato extends ReservaFoto implements Resumible{
     // atributos

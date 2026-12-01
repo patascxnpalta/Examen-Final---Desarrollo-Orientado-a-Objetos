@@ -1,25 +1,54 @@
-package cl.duoc.fotolumen.dao;
+package main.java.cl.duoc.fotolumen.dao;
 
 import cl.duoc.fotolumen.conexion.ConexionBD;
-import cl.duoc.fotolumen.model.ReservaFoto;
+import main.java.cl.duoc.fotolumen.model.ReservaFoto;
 
 import java.sql.Connection;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.List;
-
+import java.util.ArrayList;
 import java.sql.PreparedStatement;
-import javax.swing.*;
-import java.sql.*;
-import java.util.*;
 
 // Se implementa ReservaDao para base de datos
 public class ReservaMySQLDAO implements ReservaDAO {
+
+    private static final int ID_TIPO_PRODUCTO = 1;
+    private static final int ID_TIPO_RETRATO = 2;
+
+
+    private static final String SQL_SELECT_TODO =
+            "SELECT c.id, t.descripcion AS tipo"
+            + "FROM reserva r"
+            + "INNER JOIN tipo_Reserva"
+            + "ON c.id_tipo = t.id_tipo"
+            + "ORDER BY m.id";
 
     // Consulta todas las reservas de la Base de Datos,
     // convirtiéndolas en objetos (de los subtipos
     // 'Retrato' o 'Producto')
     @Override
     public List<ReservaFoto> obtenerTodos() throws PersistenciaException {
-        return List.of();
+        List<ReservaFoto> lista = new ArrayList<>();
+
+        try (Connection con = ConexionBD.getConnection();
+             PreparedStatement ps = con.prepareStatement(SQL_SELECT_TODO);
+             ResultSet rs = ps.executeQuery()) {
+
+            while (rs.next()) {
+                lista.add(crearReserva(rs));
+            }
+
+        } catch (SQLException e) {
+            throw new PersistenciaException("Error al obtener todos los cursos", e);
+        }
+
+        return lista;
+    }
+
+    //Lo creare post ventana
+    private ReservaFoto crearReserva(ResultSet rs) {
+        return null;
     }
 
     // Inserta nueva reserva 'Retrato' o 'Producto'
