@@ -9,12 +9,12 @@
    <children>
       <Pane layoutX="14.0" layoutY="86.0" prefHeight="258.0" prefWidth="372.0" style="-fx-background-color: #F4E9CD; -fx-background-color: rgba(244, 233, 205, 0.75);;">
          <children>
-            <Button layoutX="28.0" layoutY="189.0" mnemonicParsing="false" prefHeight="48.0" prefWidth="108.0" style="-fx-text-fill: #3a5e6e; -fx-background-color: D8C8A8; -fx-background-radius: 8; -fx-opacity: 1;" text="Gestión de Clientes" textAlignment="CENTER" wrapText="true">
+            <Button fx:id="btnGestionCliente" layoutX="28.0" layoutY="189.0" mnemonicParsing="false" prefHeight="48.0" prefWidth="108.0" style="-fx-text-fill: #3a5e6e; -fx-background-color: D8C8A8; -fx-background-radius: 8; -fx-opacity: 1;" text="Gestión de Clientes" textAlignment="CENTER" wrapText="true">
                <font>
                   <Font name="Times New Roman Bold Italic" size="15.0" />
                </font>
             </Button>
-            <Button layoutX="232.0" layoutY="189.0" mnemonicParsing="false" prefHeight="48.0" prefWidth="108.0" style="-fx-text-fill: #3a5e6e; -fx-background-color: D8C8A8; -fx-background-radius: 8;" text="Gestión de Reservas" textAlignment="CENTER" wrapText="true">
+            <Button fx:id="btnGestionReserva" layoutX="232.0" layoutY="189.0" mnemonicParsing="false" prefHeight="48.0" prefWidth="108.0" style="-fx-text-fill: #3a5e6e; -fx-background-color: D8C8A8; -fx-background-radius: 8;" text="Gestión de Reservas" textAlignment="CENTER" wrapText="true">
                <font>
                   <Font name="Times New Roman Bold Italic" size="15.0" />
                </font>
@@ -31,7 +31,7 @@
             </Label>
          </children>
       </Pane>
-      <Label layoutX="26.0" layoutY="28.0" style="-fx-text-fill: #3b6a81; -fx-font: ; -fx-alignment: ;" text="FotoLumen" textFill="#a6a956">
+      <Label layoutX="26.0" layoutY="28.0" style="-fx-text-fill: #3b6a81; -fx-effect: #77ACA2;" text="FotoLumen" textFill="#3b6a81">
          <font>
             <Font name="Times New Roman Bold" size="50.0" />
          </font>
