@@ -11,12 +11,12 @@
          <children>
             <Pane layoutX="14.0" layoutY="86.0" minHeight="-Infinity" minWidth="-Infinity" prefHeight="352.0" prefWidth="547.0" style="-fx-background-color: #F4E9CD; -fx-background-color: rgba(244, 233, 205, 0.75);;">
                <children>
-                  <Button fx:id="btnGestionCliente" layoutX="23.0" layoutY="252.0" mnemonicParsing="false" onAction="#abrirClientes" prefHeight="82.0" prefWidth="152.0" style="-fx-text-fill: #3a5e6e; -fx-background-color: D8C8A8; -fx-background-radius: 8; -fx-opacity: 1;" text="Gestión de Clientes" textAlignment="CENTER" wrapText="true">
+                  <Button fx:id="btnGestionCliente" layoutX="23.0" layoutY="252.0" mnemonicParsing="false" onAction="#abrirClientes" prefHeight="82.0" prefWidth="152.0" style="-fx-text-fill: #3a5e6e; -fx-background-color: D8C8A8; -fx-background-radius: 8; -fx-opacity: 1; -fx-cursor: hand;" text="Gestión de Clientes" textAlignment="CENTER" wrapText="true">
                      <font>
                         <Font name="Times New Roman Bold Italic" size="24.0" />
                      </font>
                   </Button>
-                  <Button fx:id="btnGestionReserva" layoutX="350.0" layoutY="252.0" mnemonicParsing="false" onAction="#abrirReservas" prefHeight="82.0" prefWidth="152.0" style="-fx-text-fill: #3a5e6e; -fx-background-color: D8C8A8; -fx-background-radius: 8;" text="Gestión de Reservas" textAlignment="CENTER" wrapText="true">
+                  <Button fx:id="btnGestionReserva" layoutX="350.0" layoutY="252.0" mnemonicParsing="false" onAction="#abrirReservas" prefHeight="82.0" prefWidth="152.0" style="-fx-text-fill: #3a5e6e; -fx-background-color: D8C8A8; -fx-background-radius: 8; -fx-cursor: hand;" text="Gestión de Reservas" textAlignment="CENTER" wrapText="true">
                      <font>
                         <Font name="Times New Roman Bold Italic" size="24.0" />
                      </font>

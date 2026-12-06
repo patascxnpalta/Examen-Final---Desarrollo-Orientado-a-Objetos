@@ -32,7 +32,7 @@
                <font>
                   <Font name="Times New Roman Bold" size="18.0" />
                </font></Label>
-            <ComboBox fx:id="cbxTipoReserva" layoutX="701.0" layoutY="110.0" prefWidth="150.0" />
+            <ComboBox fx:id="cbxTipoReserva" layoutX="701.0" layoutY="110.0" prefWidth="150.0" style="-fx-cursor: hand;" />
             <Pane layoutX="43.0" layoutY="42.0" prefHeight="283.0" prefWidth="284.0" style="-fx-background-color: #ffffff; -fx-border-width: 3px; -fx-border-color: #3b6a81; -fx-background-radius: 8; -fx-border-radius: 6;">
                <children>
                   <Label layoutX="10.0" layoutY="6.0" style="-fx-text-fill: #3b6a81;" text="Ingrese datos de la reserva:">
@@ -46,7 +46,7 @@
                         <Font name="Times New Roman Bold Italic" size="14.0" />
                      </font>
                   </Label>
-                  <ComboBox fx:id="cbxTipoReserva" layoutX="7.0" layoutY="46.0" prefHeight="25.0" prefWidth="125.0" />
+                  <ComboBox fx:id="cbxTipoReserva" layoutX="7.0" layoutY="46.0" prefHeight="25.0" prefWidth="125.0" style="-fx-cursor: hand;" />
                   <Label layoutX="146.0" layoutY="30.0" style="-fx-text-fill: #3b6a81;" text="Cantidad de sesiones:">
                      <font>
                         <Font name="Times New Roman Bold Italic" size="14.0" />
@@ -57,13 +57,13 @@
                         <Font name="Times New Roman Bold Italic" size="14.0" />
                      </font>
                   </Label>
-                  <ComboBox fx:id="cbxFondo" layoutX="152.0" layoutY="162.0" prefHeight="25.0" prefWidth="125.0" />
+                  <ComboBox fx:id="cbxFondo" layoutX="152.0" layoutY="162.0" prefHeight="25.0" prefWidth="125.0" style="-fx-cursor: hand;" />
                   <Label layoutX="10.0" layoutY="196.0" style="-fx-text-fill: #3b6a81;" text="Escala:">
                      <font>
                         <Font name="Times New Roman Bold Italic" size="14.0" />
                      </font>
                   </Label>
-                  <ComboBox fx:id="cbxEscala" layoutX="7.0" layoutY="216.0" prefHeight="25.0" prefWidth="125.0" />
+                  <ComboBox fx:id="cbxEscala" layoutX="7.0" layoutY="216.0" prefHeight="25.0" prefWidth="125.0" style="-fx-cursor: hand;" />
                   <TextField fx:id="txtCantPersonas" layoutX="7.0" layoutY="161.0" prefHeight="26.0" prefWidth="125.0" />
                   <Label layoutX="159.0" layoutY="144.0" style="-fx-text-fill: #3b6a81;" text="Fondo:">
                      <font>
@@ -75,21 +75,21 @@
                         <Font name="Times New Roman Bold Italic" size="14.0" />
                      </font>
                   </Label>
-                  <ComboBox fx:id="cbxEdicion" layoutX="152.0" layoutY="216.0" prefHeight="25.0" prefWidth="125.0" />
+                  <ComboBox fx:id="cbxEdicion" layoutX="152.0" layoutY="216.0" prefHeight="25.0" prefWidth="125.0" style="-fx-cursor: hand;" />
                   <Label layoutX="82.0" layoutY="81.0" prefHeight="25.0" prefWidth="114.0" style="-fx-text-fill: #3b6a81;" text="Código del cliente:" wrapText="true">
                      <font>
                         <Font name="Times New Roman Bold Italic" size="14.0" />
                      </font>
                   </Label>
                   <TextField fx:id="txtCodigoCliente" layoutX="77.0" layoutY="106.0" prefHeight="26.0" prefWidth="125.0" />
-                  <Button fx:id="btnIngresarReserva" layoutX="83.0" layoutY="250.0" mnemonicParsing="false" prefHeight="26.0" prefWidth="126.0" style="-fx-text-fill: #3b6a81;" text="Ingresar Reserva">
+                  <Button fx:id="btnIngresarReserva" layoutX="83.0" layoutY="250.0" mnemonicParsing="false" prefHeight="26.0" prefWidth="126.0" style="-fx-text-fill: #3b6a81; -fx-cursor: hand;" text="Ingresar Reserva">
                      <font>
                         <Font name="Times New Roman Bold Italic" size="14.0" />
                      </font>
                   </Button>
                   <Pane layoutY="296.0" prefHeight="98.0" prefWidth="284.0" style="-fx-background-color: #ffffff; -fx-border-width: 3px; -fx-border-color: #3b6a81; -fx-background-radius: 8; -fx-border-radius: 6;">
                      <children>
-                        <Button fx:id="btnEliminarReserva" layoutX="7.0" layoutY="58.0" mnemonicParsing="false" prefHeight="26.0" prefWidth="126.0" style="-fx-text-fill: #3b6a81;" text="Eliminiar Reserva">
+                        <Button fx:id="btnEliminarReserva" layoutX="7.0" layoutY="58.0" mnemonicParsing="false" prefHeight="26.0" prefWidth="126.0" style="-fx-text-fill: #3b6a81; -fx-cursor: hand;" text="Eliminiar Reserva">
                            <font>
                               <Font name="Times New Roman Bold Italic" size="14.0" />
                            </font>
@@ -100,7 +100,7 @@
                            </font>
                         </Label>
                         <TextField fx:id="txtCodigoReserva" layoutX="80.0" layoutY="27.0" prefHeight="26.0" prefWidth="125.0" />
-                        <Button fx:id="btnEditarReserva" layoutX="162.0" layoutY="58.0" mnemonicParsing="false" prefHeight="26.0" prefWidth="106.0" style="-fx-text-fill: #3b6a81;" text="Editar Reserva">
+                        <Button fx:id="btnEditarReserva" layoutX="162.0" layoutY="58.0" mnemonicParsing="false" prefHeight="26.0" prefWidth="106.0" style="-fx-text-fill: #3b6a81; -fx-cursor: hand;" text="Editar Reserva">
                            <font>
                               <Font name="Times New Roman Bold Italic" size="14.0" />
                            </font>

@@ -38,7 +38,7 @@
                         <Font name="Times New Roman Bold Italic" size="12.0" />
                      </font>
                   </Label>
-                  <Button fx:id="btnRegistrarCliente" layoutX="36.0" layoutY="126.0" mnemonicParsing="false" prefHeight="26.0" prefWidth="116.0" style="-fx-text-fill: #3a5e6e;" text="Registrar Cliente" textAlignment="CENTER" wrapText="true">
+                  <Button fx:id="btnRegistrarCliente" layoutX="36.0" layoutY="126.0" mnemonicParsing="false" onAction="#validarDatosCliente" prefHeight="26.0" prefWidth="116.0" style="-fx-text-fill: #3a5e6e; -fx-cursor: hand;" text="Registrar Cliente" textAlignment="CENTER" wrapText="true">
                      <font>
                         <Font name="Times New Roman Bold Italic" size="13.0" />
                      </font>
@@ -58,7 +58,7 @@
               </columns>
             </TableView>
             <TextField fx:id="txtBuscarCliente" layoutX="301.0" layoutY="88.0" prefHeight="26.0" prefWidth="424.0" />
-            <ComboBox fx:id="cbxCampoBusqueda" layoutX="744.0" layoutY="88.0" prefHeight="26.0" prefWidth="116.0" />
+            <ComboBox fx:id="cbxCampoBusqueda" layoutX="744.0" layoutY="88.0" prefHeight="26.0" prefWidth="116.0" style="-fx-cursor: hand;" />
             <Label layoutX="310.0" layoutY="62.0" prefHeight="20.0" prefWidth="116.0" style="-fx-text-fill: #77ACA2; -fx-effect: dropshadow(gaussian, rgba(3, 25, 38, 0.45), 6, 0.2, 3, 3);" text="Buscar clientes">
                <font>
                   <Font name="Times New Roman Bold" size="18.0" />
@@ -82,12 +82,12 @@
                         <Font name="Times New Roman Bold Italic" size="14.0" />
                      </font>
                   </Label>
-                  <Button fx:id="btnEliminarCliente" layoutX="8.0" layoutY="79.0" mnemonicParsing="false" prefHeight="42.0" prefWidth="77.0" style="-fx-text-fill: #3a5e6e;" text="Eliminar Cliente" textAlignment="CENTER" wrapText="true">
+                  <Button fx:id="btnEliminarCliente" layoutX="8.0" layoutY="79.0" mnemonicParsing="false" prefHeight="42.0" prefWidth="77.0" style="-fx-text-fill: #3a5e6e; -fx-cursor: hand;" text="Eliminar Cliente" textAlignment="CENTER" wrapText="true">
                      <font>
                         <Font name="Times New Roman Bold Italic" size="13.0" />
                      </font>
                   </Button>
-                  <Button fx:id="btnEliminarCliente1" layoutX="110.0" layoutY="79.0" mnemonicParsing="false" prefHeight="42.0" prefWidth="70.0" style="-fx-text-fill: #3a5e6e;" text="Editar Cliente" textAlignment="CENTER" wrapText="true">
+                  <Button fx:id="btnEliminarCliente1" layoutX="110.0" layoutY="79.0" mnemonicParsing="false" prefHeight="42.0" prefWidth="70.0" style="-fx-text-fill: #3a5e6e; -fx-cursor: hand;" text="Editar Cliente" textAlignment="CENTER" wrapText="true">
                      <font>
                         <Font name="Times New Roman Bold Italic" size="13.0" />
                      </font>
