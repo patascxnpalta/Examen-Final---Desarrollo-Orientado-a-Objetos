@@ -150,16 +150,22 @@ public class ReservaMySQLDAO implements ReservaDAO {
 
     // Elimina la reserva asociada al código indicado de la Base de Datos
     @Override
-    public void eliminar(int codigo) throws PersistenciaException {
+    public void eliminar(String codigo) throws PersistenciaException {
 
-        try {
-            Connection conexion = ConexionBD.getConnection();
-            String query = "DELETE FROM reservas WHERE codigo=?";
-            PreparedStatement del = conexion.prepareStatement(query);
-            del.setInt(1, codigo);
-            del.executeUpdate();
-        } catch (Exception e) {
-            System.out.println("Error al eliminar reserva"+ e.getMessage());
+        String query = "DELETE FROM reserva WHERE codigo = ?";
+
+        try (Connection conexion = ConexionBD.getConnection();
+             PreparedStatement del = conexion.prepareStatement(query)) {
+
+            del.setString(1, codigo);
+            int filas = del.executeUpdate();
+
+            if (filas == 0) {
+                throw new PersistenciaException("No existe la reserva con código " + codigo);
+            }
+
+        } catch (SQLException e) {
+            throw new PersistenciaException("Error al eliminar la reserva", e);
         }
     }
 

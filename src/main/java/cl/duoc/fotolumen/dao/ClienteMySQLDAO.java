@@ -27,28 +27,115 @@ public class ClienteMySQLDAO implements ClienteDao {
     private static final String SQL_DELETE =
             "DELETE FROM cliente WHERE codigo = ?";
 
+    // Consulta todos los clientes de la Base de Datos,
+    // convirtiéndolos en objetos
     @Override
     public List<Cliente> obtenerTodos() throws PersistenciaException {
-        return List.of();
+        List<Cliente> lista = new ArrayList<>();
+
+        try (Connection con = ConexionBD.getConnection();
+             PreparedStatement ps = con.prepareStatement(SQL_SELECT_TODO);
+             ResultSet rs = ps.executeQuery()) {
+
+            while (rs.next()) {
+                lista.add(crearCliente(rs));
+            }
+
+        } catch (SQLException e) {
+            throw new PersistenciaException("Error al obtener todos los clientes", e);
+        }
+
+        return lista;
     }
 
+    // Consulta entre los clientes de la Base de Datos
+    // Busca por codigo
     @Override
     public Cliente obtenerClientes(String codigo) throws PersistenciaException {
-        return null;
+        try (Connection con = ConexionBD.getConnection();
+             PreparedStatement ps = con.prepareStatement(SQL_SELECT_POR_CODIGO)) {
+
+            ps.setString(1, codigo);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return crearCliente(rs);
+                }
+                return null;
+            }
+
+        } catch (SQLException e) {
+            throw new PersistenciaException("Error al obtener cliente" + codigo, e);
+        }
+
     }
+
 
     @Override
     public void inserta(Cliente cliente) throws PersistenciaException {
+        try (Connection con = ConexionBD.getConnection();
+             PreparedStatement ps = con.prepareStatement(SQL_INSERT)) {
+
+            ps.setString(1, cliente.getCodigo());
+            ps.setString(2, cliente.getCorreo());
+            ps.setString(3, cliente.getCorreo());
+            ps.executeQuery();
+
+        } catch (SQLIntegrityConstraintViolationException e){
+            throw new PersistenciaException("Ya existe un cliente con el codigo " + cliente.getCodigo(), e);
+        }catch (SQLException e) {
+            throw new PersistenciaException("Error al insertar el cliente", e);
+        }
 
     }
 
     @Override
     public void actualizar(Cliente cliente) throws PersistenciaException {
+        try (Connection con = ConexionBD.getConnection();
+             PreparedStatement ps = con.prepareStatement(SQL_UPDATE)) {
 
+            ps.setString(1, cliente.getNombre());
+            ps.setString(2, cliente.getCorreo());
+            ps.setString(3, cliente.getCodigo());
+
+            if (ps.executeUpdate() == 0) {
+                throw new PersistenciaException(
+                        "No existe el cliente con código " + cliente.getCodigo());
+            }
+
+        } catch (SQLException e) {
+            throw new PersistenciaException("Error al actualizar el cliente", e);
+        }
     }
 
     @Override
     public void eliminar(String codigo) throws PersistenciaException {
 
+        String query = "DELETE FROM cliente WHERE codigo = ?";
+
+        try (Connection conexion = ConexionBD.getConnection();
+             PreparedStatement del = conexion.prepareStatement(query)) {
+
+            del.setString(1, codigo);
+            int filas = del.executeUpdate();
+
+            if (filas == 0) {
+                throw new PersistenciaException("No existe el cliente con código " + codigo);
+            }
+
+        } catch (SQLIntegrityConstraintViolationException e) {
+            // La FK reserva.id_cliente impide borrar un cliente que tiene reservas
+            throw new PersistenciaException(
+                    "No se puede eliminar el cliente " + codigo + ": tiene reservas asociadas", e);
+        } catch (SQLException e) {
+            throw new PersistenciaException("Error al eliminar el cliente", e);
+        }
+    }
+
+    private Cliente crearCliente(ResultSet rs) throws SQLException{
+        return  new Cliente(
+                rs.getString("codigo"),
+                rs.getString("nombre"),
+                rs.getString("correo"));
     }
 }

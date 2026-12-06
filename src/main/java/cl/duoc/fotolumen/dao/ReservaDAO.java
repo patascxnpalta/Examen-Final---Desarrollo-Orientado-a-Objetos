@@ -19,5 +19,5 @@ public interface ReservaDAO {
     void actualizar(ReservaFoto reservaFoto) throws PersistenciaException;
 
     // Elimina la reserva asociada al código que se indique
-    void eliminar(int codigo) throws PersistenciaException;
+    void eliminar(String codigo) throws PersistenciaException;
 }
