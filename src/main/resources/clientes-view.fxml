@@ -5,7 +5,7 @@
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.text.*?>
 
-<StackPane xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="CONTROLLER_NAME">
+<StackPane xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cl.duoc.fotolumen.controller.ClientesController">
    <children>
       <AnchorPane minHeight="-Infinity" minWidth="-Infinity" prefHeight="500.0" prefWidth="900.0">
          <children>
@@ -94,25 +94,25 @@
                   </Button>
                </children>
             </Pane>
-            <MenuBar layoutY="1.0" prefHeight="26.0" prefWidth="188.0">
-              <menus>
-                <Menu mnemonicParsing="false" text="Menú">
-                  <items>
-                    <MenuItem mnemonicParsing="false" text="Close" />
-                  </items>
-                </Menu>
-                <Menu mnemonicParsing="false" text="Clientes">
-                  <items>
-                    <MenuItem mnemonicParsing="false" text="Delete" />
-                  </items>
-                </Menu>
-                <Menu mnemonicParsing="false" text="Reservas">
-                  <items>
-                    <MenuItem mnemonicParsing="false" text="About" />
-                  </items>
-                </Menu>
-              </menus>
-            </MenuBar>
+            <HBox fx:id="barraNavegacion" alignment="CENTER_LEFT" layoutX="-2.0" layoutY="-5.0" prefHeight="26.0" prefWidth="266.0" spacing="15.0" style="-fx-background-color: #77ACA2; -fx-padding: 5 15 5 15;">
+               <children>
+                  <Button fx:id="btnMenuPrincipal" mnemonicParsing="false" onAction="#irMenuPrincipal" style="-fx-background-color: transparent; -fx-text-fill: #F4E9CD; -fx-cursor: hand;" text="Menú">
+                     <font>
+                        <Font name="Bauhaus 93" size="14.0" />
+                     </font>
+                  </Button>
+                  <Button fx:id="btnClientes" mnemonicParsing="false" onAction="#irClientes" style="-fx-background-color: transparent; -fx-text-fill: #F4E9CD; -fx-cursor: hand;" text="Clientes">
+                     <font>
+                        <Font name="Bauhaus 93" size="14.0" />
+                     </font>
+                  </Button>
+                  <Button fx:id="btnReservas" mnemonicParsing="false" onAction="#irReservas" style="-fx-background-color: transparent; -fx-text-fill: #F4E9CD; -fx-cursor: hand;" text="Reservas">
+                     <font>
+                        <Font name="Bauhaus 93" size="14.0" />
+                     </font>
+                  </Button>
+               </children>
+            </HBox>
          </children>
       </AnchorPane>
    </children>

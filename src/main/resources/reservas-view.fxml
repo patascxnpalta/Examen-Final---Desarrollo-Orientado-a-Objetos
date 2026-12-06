@@ -5,7 +5,7 @@
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.text.*?>
 
-<StackPane minHeight="-Infinity" minWidth="-Infinity" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="CONTROLLER_NAME">
+<StackPane minHeight="-Infinity" minWidth="-Infinity" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cl.duoc.fotolumen.controller.ReservasController">
    <children>
       <AnchorPane minHeight="-Infinity" minWidth="-Infinity" prefHeight="500.0" prefWidth="900.0">
          <children>
@@ -19,7 +19,7 @@
                   <Font name="Times New Roman" size="48.0" />
                </font>
             </Label>
-            <TableView layoutX="347.0" layoutY="143.0" prefHeight="283.0" prefWidth="515.0" style="-fx-background-color: #ffffff; -fx-border-color: #3b6a81; -fx-border-width: 3px; -fx-background-radius: 12px; -fx-border-radius: 3px; -fx-background-insets: 0; -fx-border-insets: 0; -fx-table-cell-border-color: #3b6a81;" stylesheets="@estiloTablaReserva.css">
+            <TableView fx:id="tablaReservas" layoutX="347.0" layoutY="143.0" prefHeight="283.0" prefWidth="515.0" style="-fx-background-color: #ffffff; -fx-border-color: #3b6a81; -fx-border-width: 3px; -fx-background-radius: 12px; -fx-border-radius: 3px; -fx-background-insets: 0; -fx-border-insets: 0; -fx-table-cell-border-color: #3b6a81;" stylesheets="@estiloTablaReserva.css">
               <columns>
                 <TableColumn prefWidth="89.20001220703125" text="Solicitud" />
                 <TableColumn prefWidth="138.800048828125" text="Datos" />
@@ -113,25 +113,22 @@
                   <Font name="Times New Roman Bold Italic" size="14.0" />
                </font>
             </Label>
-            <MenuBar layoutY="2.0">
-              <menus>
-                <Menu mnemonicParsing="false" text="Menú">
-                  <items>
-                    <MenuItem mnemonicParsing="false" text="Close" />
-                  </items>
-                </Menu>
-                <Menu mnemonicParsing="false" text="Clientes">
-                  <items>
-                    <MenuItem mnemonicParsing="false" text="Delete" />
-                  </items>
-                </Menu>
-                <Menu mnemonicParsing="false" text="Reservas">
-                  <items>
-                    <MenuItem mnemonicParsing="false" text="About" />
-                  </items>
-                </Menu>
-              </menus>
-            </MenuBar>
+            <HBox fx:id="barraNavegacion" alignment="CENTER_LEFT" layoutY="-4.0" prefHeight="25.0" prefWidth="254.0" spacing="15.0" style="-fx-background-color: E8DCC0; -fx-padding: 5 15 5 15;">
+               <children>
+                  <Button fx:id="btnMenuPrincipal" mnemonicParsing="false" onAction="#irMenuPrincipal" prefHeight="26.0" prefWidth="50.0" style="-fx-text-fill: #3b6a81;" text="Menú">
+                     <font>
+                        <Font name="Bauhaus 93" size="13.0" />
+                     </font></Button>
+                  <Button fx:id="btnClientes" mnemonicParsing="false" onAction="#irClientes" style="-fx-text-fill: #3b6a81;" text="Clientes">
+                     <font>
+                        <Font name="Bauhaus 93" size="13.0" />
+                     </font></Button>
+                  <Button fx:id="btnReservas" mnemonicParsing="false" onAction="#irReservas" prefHeight="23.0" prefWidth="69.0" style="-fx-text-fill: #3b6a81;" text="Reservas">
+                     <font>
+                        <Font name="Bauhaus 93" size="13.0" />
+                     </font></Button>
+               </children>
+            </HBox>
          </children>
       </AnchorPane>
    </children>
