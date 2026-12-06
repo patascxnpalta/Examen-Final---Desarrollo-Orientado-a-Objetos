@@ -9,6 +9,8 @@ public interface ReservaDAO {
     // Obtiene TODAS las reservas registradas, lanza PersinciaException si el acceso a datos falla
     List<ReservaFoto> obtenerTodos() throws PersistenciaException;
 
+    ReservaFoto obtenerReserva(String codigo) throws PersistenciaException;
+
     // Guarda en la fuente de datos la reserva nueva
     void inserta(ReservaFoto reservaFoto) throws PersistenciaException;
 
