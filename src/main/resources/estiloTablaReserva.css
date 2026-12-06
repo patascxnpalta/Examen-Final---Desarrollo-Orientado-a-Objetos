@@ -1,0 +1,14 @@
+/* Cambiar color del encabezado de la tabla */
+.table-view .column-header-background {
+    -fx-background-color:  #3b6a81;
+    -fx-background-radius: 12px 12px 12px 12px;
+}
+
+.table-view . column-header {
+    -fx-background-color:   #3b6a81;
+}
+
+.table-view .column-header .label{
+    -fx-text-fill: white;
+    -fx-font-weight:bold;
+}

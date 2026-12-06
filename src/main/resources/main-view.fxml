@@ -5,51 +5,56 @@
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.text.*?>
 
-<AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1">
+<StackPane xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1">
    <children>
-      <Pane layoutX="14.0" layoutY="86.0" prefHeight="258.0" prefWidth="372.0" style="-fx-background-color: #F4E9CD; -fx-background-color: rgba(244, 233, 205, 0.75);;">
+      <AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="500.0" prefWidth="900.0">
          <children>
-            <Button fx:id="btnGestionCliente" layoutX="28.0" layoutY="189.0" mnemonicParsing="false" prefHeight="48.0" prefWidth="108.0" style="-fx-text-fill: #3a5e6e; -fx-background-color: D8C8A8; -fx-background-radius: 8; -fx-opacity: 1;" text="Gestión de Clientes" textAlignment="CENTER" wrapText="true">
+            <Pane layoutX="14.0" layoutY="86.0" minHeight="-Infinity" minWidth="-Infinity" prefHeight="352.0" prefWidth="547.0" style="-fx-background-color: #F4E9CD; -fx-background-color: rgba(244, 233, 205, 0.75);;">
+               <children>
+                  <Button fx:id="btnGestionCliente" layoutX="23.0" layoutY="252.0" mnemonicParsing="false" prefHeight="82.0" prefWidth="152.0" style="-fx-text-fill: #3a5e6e; -fx-background-color: D8C8A8; -fx-background-radius: 8; -fx-opacity: 1;" text="Gestión de Clientes" textAlignment="CENTER" wrapText="true">
+                     <font>
+                        <Font name="Times New Roman Bold Italic" size="24.0" />
+                     </font>
+                  </Button>
+                  <Button fx:id="btnGestionReserva" layoutX="350.0" layoutY="252.0" mnemonicParsing="false" prefHeight="82.0" prefWidth="152.0" style="-fx-text-fill: #3a5e6e; -fx-background-color: D8C8A8; -fx-background-radius: 8;" text="Gestión de Reservas" textAlignment="CENTER" wrapText="true">
+                     <font>
+                        <Font name="Times New Roman Bold Italic" size="24.0" />
+                     </font>
+                  </Button>
+                  <Label layoutX="11.0" layoutY="-6.0" prefHeight="58.0" prefWidth="497.0" text="Capturamos momentos, creamos historias." textFill="#031926" wrapText="true">
+                     <font>
+                        <Font name="Times New Roman Italic" size="20.0" />
+                     </font>
+                  </Label>
+                  <Label layoutX="11.0" layoutY="35.0" prefHeight="201.0" prefWidth="515.0" text="En FotoLumen transformamos cada solicitud en una experiencia visual única, ofreciendo servicios de retrato y fotografía de productos, gestionando de manera sencilla y personalizada. Nuestro objetivo es brindar una experiencia organizada y profesional, cuidando cada detalle detrás de cada fotografía." textFill="#031926" wrapText="true">
+                     <font>
+                        <Font name="Times New Roman Italic" size="20.0" />
+                     </font>
+                  </Label>
+               </children>
+            </Pane>
+            <Label layoutX="26.0" layoutY="28.0" style="-fx-text-fill: #3b6a81; -fx-effect: #77ACA2;" text="FotoLumen" textFill="#3b6a81">
                <font>
-                  <Font name="Times New Roman Bold Italic" size="15.0" />
-               </font>
-            </Button>
-            <Button fx:id="btnGestionReserva" layoutX="232.0" layoutY="189.0" mnemonicParsing="false" prefHeight="48.0" prefWidth="108.0" style="-fx-text-fill: #3a5e6e; -fx-background-color: D8C8A8; -fx-background-radius: 8;" text="Gestión de Reservas" textAlignment="CENTER" wrapText="true">
-               <font>
-                  <Font name="Times New Roman Bold Italic" size="15.0" />
-               </font>
-            </Button>
-            <Label layoutX="11.0" layoutY="-6.0" prefHeight="58.0" prefWidth="250.0" text="Capturamos momentos, creamos historias." textFill="#031926" wrapText="true">
-               <font>
-                  <Font name="Times New Roman Italic" size="14.0" />
+                  <Font name="Times New Roman Bold" size="50.0" />
                </font>
             </Label>
-            <Label layoutX="14.0" layoutY="42.0" prefHeight="137.0" prefWidth="299.0" text="En FotoLumen transformamos cada solicitud en una experiencia visual única, ofreciendo servicios de retrato y fotografía de productos, gestionando de manera sencilla y personalizada. Nuestro objetivo es brindar una experiencia organizada y profesional, cuidando cada detalle detrás de cada fotografía." textFill="#031926" wrapText="true">
-               <font>
-                  <Font name="Times New Roman Italic" size="14.0" />
-               </font>
-            </Label>
-         </children>
-      </Pane>
-      <Label layoutX="26.0" layoutY="28.0" style="-fx-text-fill: #3b6a81; -fx-effect: #77ACA2;" text="FotoLumen" textFill="#3b6a81">
-         <font>
-            <Font name="Times New Roman Bold" size="50.0" />
-         </font>
-      </Label>
-      <Pane layoutX="407.0" layoutY="-1.0" prefHeight="187.0" prefWidth="88.0" style="-fx-background-color: #77ACA2;" />
-      <Pane layoutX="512.0" layoutY="212.0" prefHeight="187.0" prefWidth="88.0" style="-fx-background-color: #77ACA2;" />
-      <Pane layoutX="462.0" layoutY="92.0" prefHeight="187.0" prefWidth="88.0" style="-fx-background-color: #468189;">
-         <children>
-            <ImageView fitHeight="94.0" fitWidth="167.0" layoutX="-39.0" layoutY="-10.0" pickOnBounds="true" preserveRatio="true">
+            <Pane layoutX="648.0" layoutY="-8.0" prefHeight="187.0" prefWidth="88.0" style="-fx-background-color: #77ACA2;" />
+            <Pane layoutX="773.0" layoutY="312.0" prefHeight="187.0" prefWidth="88.0" style="-fx-background-color: #77ACA2;" />
+            <Pane layoutX="715.0" layoutY="141.0" prefHeight="187.0" prefWidth="88.0" style="-fx-background-color: #468189;">
+               <children>
+                  <ImageView fitHeight="118.0" fitWidth="198.0" layoutX="-70.0" layoutY="-53.0" pickOnBounds="true" preserveRatio="true">
+                     <image>
+                        <Image url="@images/Producto1.png" />
+                     </image>
+                  </ImageView>
+               </children>
+            </Pane>
+            <ImageView fitHeight="123.0" fitWidth="183.0" layoutX="645.0" layoutY="312.0" pickOnBounds="true" preserveRatio="true">
                <image>
-                  <Image url="@images/Producto1.png" />
+                  <Image url="@images/Retrato3.png" />
                </image>
             </ImageView>
-         </children></Pane>
-      <ImageView fitHeight="101.0" fitWidth="179.0" layoutX="419.0" layoutY="243.0" pickOnBounds="true" preserveRatio="true">
-         <image>
-            <Image url="@images/Retrato3.png" />
-         </image>
-      </ImageView>
+         </children>
+      </AnchorPane>
    </children>
-</AnchorPane>
+</StackPane>
