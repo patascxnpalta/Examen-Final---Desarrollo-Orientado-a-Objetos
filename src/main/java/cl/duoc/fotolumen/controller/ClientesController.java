@@ -65,6 +65,15 @@ public class ClientesController {
     @FXML
     private ComboBox <String> cbxCampoBusqueda;
 
+    @FXML
+    private TextField txtCodigoCliente;
+
+    @FXML
+    private Button btnEditarCliente;
+
+    @FXML
+    private Button btnCancelarEdicion;
+
 
     // Métodos de la ventana clientes-view.fxml
     private void cambiarVentana (String archivoFXML, String titulo)
@@ -205,5 +214,108 @@ public class ClientesController {
             lblMensajeError.setTextFill(javafx.scene.paint.Color.web("B83232"));
         }
     }
+
+    // Método para editar cliente y confirmar la operación
+
+    // Controla espera de confirmación de la edición
+    private boolean confirmacionEdicionPendiente = false;
+
+    @FXML
+    private void editarCliente() {
+        // Solicitar confirmación
+        if (!confirmacionEdicionPendiente) {
+
+            String codigo = txtCodigoCliente.getText().trim();
+            String nombre = txtNombreCliente.getText().trim();
+            String correo = txtCorreoCliente.getText().trim();
+
+            // Validar campos no vacíos
+            if (codigo.isEmpty() || nombre.isEmpty() || correo.isEmpty()) {
+                lblMensajeError.setText("ERROR: Debe completar los campos solicitados para editar. No dejarlos vacíos.");
+                lblMensajeError.setTextFill(javafx.scene.paint.Color.web("#B83232"));
+                return;
+            }
+            // Mostrar confirmación
+            lblMensajeError.setText("¿Está seguro de que desea modificar al cliente " + codigo + " ?");
+            lblMensajeError.setTextFill(javafx.scene.paint.Color.web("#031926"));
+
+            confirmacionEdicionPendiente = true;
+            btnRegistrarCliente.setDisable(true);
+
+            btnEditarCliente.setText("Confirmar edición");
+            btnCancelarEdicion.setVisible(true);
+            btnCancelarEdicion.setManaged(true);
+
+        } else {
+            // Confirmar y actualizar
+            try {
+                Cliente cliente = new Cliente(
+                        txtCodigoCliente.getText().trim(),
+                        txtNombreCliente.getText().trim(),
+                        txtCorreoCliente.getText().trim()
+                );
+                clienteDao.actualizar(cliente);
+                lblMensajeError.setText("Validación exitosa: Cliente actualizado correctamente");
+                lblMensajeError.setTextFill(javafx.scene.paint.Color.web("#287A46"));
+                // Actualizar tabla
+                cargarClientes();
+                // Limpiar campos
+                txtCodigoCliente.clear();
+                txtNombreCliente.clear();
+                txtCorreoCliente.clear();
+                // Restablecer edición
+                restablecerEdicion();
+            } catch (IllegalArgumentException | PersistenciaException e) {
+                lblMensajeError.setText(e.getMessage());
+                lblMensajeError.setTextFill(javafx.scene.paint.Color.web("#B83232"));
+            }
+        }
+    }
+
+    // Cancelar Edición
+    @FXML
+    private void cancelarEdicion() {
+        restablecerEdicion();
+        lblMensajeError.setText("Edición cancelada");
+        lblMensajeError.setTextFill(javafx.scene.paint.Color.web("#B83232"));
+    }
+
+    // metodo auxiliar restablecer edición
+    private void restablecerEdicion() {
+        confirmacionEdicionPendiente = false;
+        btnEditarCliente.setText("Editar Cliente");
+
+        btnCancelarEdicion.setVisible(false);
+        btnCancelarEdicion.setManaged(false);
+
+        btnRegistrarCliente.setDisable(false);
+    }
+
+    @FXML
+    private void buscarClienteParaEditar() {
+        String codigo = txtCodigoCliente.getText().trim();
+        if(codigo.isEmpty()) {
+            txtNombreCliente.clear();
+            txtCorreoCliente.clear();
+            return;
+        } try {
+            Cliente cliente = clienteDao.obtenerClientes(codigo);
+            if (cliente != null) {
+                txtNombreCliente.setText(cliente.getNombre());
+                txtCorreoCliente.setText(cliente.getCorreo());
+                lblMensajeError.setText("Validación exitosa: Cliente encontrado correctamente.");
+                lblMensajeError.setTextFill(javafx.scene.paint.Color.web("#287A46"));
+            }else {
+                txtNombreCliente.clear();
+                txtCorreoCliente.clear();lblMensajeError.setText("Error: Código inválido. No existe cliente con este código ");
+                lblMensajeError.setTextFill(javafx.scene.paint.Color.web("#83232"));
+                
+            }
+        } catch (PersistenciaException e) {
+            lblMensajeError.setText(e.getMessage());
+            lblMensajeError.setTextFill(javafx.scene.paint.Color.web("#B83232"));
+        }
+    }
+
 
 }

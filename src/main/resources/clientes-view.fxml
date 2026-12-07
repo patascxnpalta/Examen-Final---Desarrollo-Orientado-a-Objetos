@@ -14,7 +14,7 @@
                   <Image url="@images/Fondo1.png" />
                </image>
             </ImageView>
-            <Pane layoutX="34.0" layoutY="81.0" prefHeight="218.0" prefWidth="194.0" style="-fx-background-color: rgba(244, 233, 205, 0.9); -fx-border-width: 3px; -fx-border-color: #77ACA2; -fx-background-radius: 8; -fx-border-radius: 6;">
+            <Pane layoutX="34.0" layoutY="62.0" prefHeight="218.0" prefWidth="194.0" style="-fx-background-color: rgba(244, 233, 205, 0.9); -fx-border-width: 3px; -fx-border-color: #77ACA2; -fx-background-radius: 8; -fx-border-radius: 6;">
                <children>
                   <Label layoutX="15.0" layoutY="6.0" text="Ingrese los datos del cliente:" textFill="#3b6a81">
                      <font>
@@ -64,19 +64,19 @@
                   <Font name="Times New Roman Bold" size="18.0" />
                </font>
             </Label>
-            <Label fx:id="lblMensajeError" layoutX="34.0" layoutY="458.0" prefHeight="20.0" prefWidth="635.0" style="-fx-text-fill: #77ACA2; -fx-effect: dropshadow(gaussian, rgba(3, 25, 38, 0.45), 6, 0.2, 3, 3); -fx-background-color: #ffffff; -fx-background-radius: 3;" textFill="WHITE">
+            <Label fx:id="lblMensajeError" layoutX="34.0" layoutY="458.0" prefHeight="20.0" prefWidth="823.0" style="-fx-text-fill: #77ACA2; -fx-effect: dropshadow(gaussian, rgba(3, 25, 38, 0.45), 6, 0.2, 3, 3); -fx-background-color: #ffffff; -fx-background-radius: 3;" textFill="WHITE">
                <font>
-                  <Font name="Times New Roman Bold" size="18.0" />
+                  <Font name="Times New Roman Bold" size="14.0" />
                </font>
             </Label>
-            <Pane layoutX="34.0" layoutY="309.0" prefHeight="127.0" prefWidth="194.0" style="-fx-background-color: rgba(244, 233, 205, 0.9); -fx-border-width: 3px; -fx-border-color: #77ACA2; -fx-background-radius: 8; -fx-border-radius: 6;">
+            <Pane layoutX="34.0" layoutY="288.0" prefHeight="160.0" prefWidth="194.0" style="-fx-background-color: rgba(244, 233, 205, 0.9); -fx-border-width: 3px; -fx-border-color: #77ACA2; -fx-background-radius: 8; -fx-border-radius: 6;">
                <children>
-                  <Label layoutX="15.0" layoutY="6.0" prefHeight="16.0" prefWidth="164.0" text="Ingrese los datos del cliente:" textFill="#3b6a81">
+                  <Label layoutX="15.0" layoutY="6.0" prefHeight="16.0" prefWidth="172.0" text="Ingrese los datos del cliente:" textFill="#3b6a81">
                      <font>
                         <Font name="Times New Roman Bold Italic" size="14.0" />
                      </font>
                   </Label>
-                  <TextField fx:id="txtCodigoCliente" layoutX="8.0" layoutY="50.0" prefHeight="25.0" prefWidth="172.0" />
+                  <TextField fx:id="txtCodigoCliente" layoutX="8.0" layoutY="50.0" onAction="#buscarClienteParaEditar" prefHeight="25.0" prefWidth="172.0" />
                   <Label layoutX="13.0" layoutY="31.0" text="Código:" textFill="#3b6a81">
                      <font>
                         <Font name="Times New Roman Bold Italic" size="14.0" />
@@ -87,7 +87,12 @@
                         <Font name="Times New Roman Bold Italic" size="13.0" />
                      </font>
                   </Button>
-                  <Button fx:id="btnEliminarCliente1" layoutX="110.0" layoutY="79.0" mnemonicParsing="false" prefHeight="42.0" prefWidth="70.0" style="-fx-text-fill: #3a5e6e; -fx-cursor: hand;" text="Editar Cliente" textAlignment="CENTER" wrapText="true">
+                  <Button fx:id="btnEditarCliente" layoutX="103.0" layoutY="79.0" mnemonicParsing="false" onAction="#editarCliente" prefHeight="42.0" prefWidth="77.0" style="-fx-text-fill: #3a5e6e; -fx-cursor: hand;" text="Editar Cliente" textAlignment="CENTER" wrapText="true">
+                     <font>
+                        <Font name="Times New Roman Bold Italic" size="13.0" />
+                     </font>
+                  </Button>
+                  <Button fx:id="btnCancelarEdicion" layoutX="56.0" layoutY="132.0" managed="false" mnemonicParsing="false" onAction="#cancelarEdicion" prefHeight="20.0" prefWidth="77.0" style="-fx-text-fill: #3a5e6e; -fx-cursor: hand;" text="Cancelar" textAlignment="CENTER" visible="false" wrapText="true">
                      <font>
                         <Font name="Times New Roman Bold Italic" size="13.0" />
                      </font>
