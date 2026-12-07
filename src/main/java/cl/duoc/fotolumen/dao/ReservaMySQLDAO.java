@@ -199,7 +199,6 @@ public class ReservaMySQLDAO implements ReservaDAO {
             throw new SQLException("Tipo de reserva desconocido: " + idTipo);
         }
 
-        reserva.setId(rs.getInt("id"));
         reserva.setEstado(rs.getString("estado"));   // el constructor siempre deja "Pendiente"
         return reserva;
     }
