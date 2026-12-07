@@ -22,11 +22,11 @@ public class ClienteMySQLDAO implements ClienteDao {
             "INSERT INTO cliente (codigo, nombre, correo) VALUES (NULL, ?, ?)";
 
     private static final String SQL_ACTUALIZAR_CODIGO =
-            "UPDATE cliente SET codigo = ?"
+            "UPDATE cliente SET codigo = ? "
             + "WHERE id_cliente = ?";
 
     private static final String SQL_UPDATE =
-            "UPDATE cliente SET nombre = ?, correo = ?, WHERE codigo = ?";
+            "UPDATE cliente SET nombre = ?, correo = ? WHERE codigo = ?";
 
     private static final String SQL_DELETE =
             "DELETE FROM cliente WHERE codigo = ?";

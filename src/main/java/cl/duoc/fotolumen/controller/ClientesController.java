@@ -4,15 +4,17 @@ import cl.duoc.fotolumen.dao.ClienteDao;
 import cl.duoc.fotolumen.dao.ClienteMySQLDAO;
 import cl.duoc.fotolumen.dao.PersistenciaException;
 import cl.duoc.fotolumen.model.Cliente;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.*;
+import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.HBox;
 import javafx.stage.Stage;
-import javafx.scene.control.Button;
-import javafx.scene.control.TextField;
-import javafx.scene.control.Label;
+import javafx.collections.transformation.FilteredList;
 
 
 import java.io.IOException;
@@ -45,6 +47,23 @@ public class ClientesController {
 
     @FXML
     private Button btnRegistrarCliente;
+
+    @FXML
+    private TableView<Cliente> tablaClientes;
+
+    @FXML
+    private TableColumn<Cliente,String> colCodigoCliente;
+
+    @FXML
+    private TableColumn<Cliente,String> colNombre;
+
+    @FXML
+    private TableColumn<Cliente,String> colCorreo;
+
+    @FXML
+    private TextField txtBuscarCliente;
+    @FXML
+    private ComboBox <String> cbxCampoBusqueda;
 
 
     // Métodos de la ventana clientes-view.fxml
@@ -86,6 +105,8 @@ public class ClientesController {
             Cliente cliente = new Cliente (nombre, correo);
             // Registrar cliente en MySQL
             clienteDao.inserta(cliente);
+            cargarClientes();       //---> carga inmediatamente los nuevos registros, actualiza la tabla
+
             // Mensaje validación exitosa
             lblMensajeError.setText("Validación exitosa: Cliente registrado correctamente. Código: "+ cliente.getCodigo());
             lblMensajeError.setTextFill(javafx.scene.paint.Color.web("#287A46"));
@@ -104,6 +125,84 @@ public class ClientesController {
             lblMensajeError.setText(e.getMessage());
             lblMensajeError.setTextFill(javafx.scene.paint.Color.web("#B83232"));
 
+        }
+    }
+
+    // Método para enlistar datos en la tabla
+    // Lista para almacenar los clientes mostrados en la tabla
+    private ObservableList<Cliente> listaClientes = FXCollections.observableArrayList();
+    private FilteredList <Cliente> clientesFiltrados;
+    // Se ejecuta automáticamente
+    @FXML
+    public void initialize (){
+        colCodigoCliente.setCellValueFactory(new PropertyValueFactory<>("codigo"));
+        colNombre.setCellValueFactory(new PropertyValueFactory<>("nombre"));
+        colCorreo.setCellValueFactory(new PropertyValueFactory<>("correo"));
+
+        // Aplicar opciones del ComboBox
+        cbxCampoBusqueda.getItems().setAll("","Código", "Nombre", "Correo");    // "" -> buscar los tres campos simultáneamente
+        cbxCampoBusqueda.getSelectionModel().selectFirst();
+
+        // Filtrar lista
+        clientesFiltrados = new FilteredList<>(listaClientes, p-> true);
+        // Mostrar lista filtrada
+        tablaClientes.setItems(clientesFiltrados);
+        // Detectar cambios en txtBuscarCliente
+        txtBuscarCliente.textProperty().addListener((observable, valorAnterior, valorNuevo) -> {
+            filtrarClientes();
+        });
+        // Detectar cambios según campo seleccionado
+        cbxCampoBusqueda.valueProperty().addListener((observable, valorAnterior, valorNuevo) -> {
+            filtrarClientes();
+        });
+
+        // Cargar registros
+        cargarClientes();
+    }
+
+    private void filtrarClientes() {
+
+        String texto = txtBuscarCliente.getText().trim().toLowerCase();
+        String campo = cbxCampoBusqueda.getValue();
+        clientesFiltrados.setPredicate(cliente -> {
+            // Mortrar clientes si el buscador está vacío
+            if (texto.isEmpty()) {
+                return true;
+            }
+            // Si no hay selección, se buscará en todos los campos
+            if (campo == null || campo.isEmpty()) {
+                return cliente.getCodigo().toLowerCase().contains(texto)
+                        || cliente.getNombre().toLowerCase().contains(texto)
+                        || cliente.getCorreo().toLowerCase().contains(texto);
+            }
+            // Buscar por campo seleccionado en cbxCampoBusqueda
+            switch (campo) {
+                case "Código":
+                    return cliente.getCodigo().toLowerCase().contains(texto);
+
+                case "Nombre":
+                    return cliente.getNombre().toLowerCase().contains(texto);
+
+                case "Correo":
+                    return cliente.getCorreo().toLowerCase().contains(texto);
+
+                default:
+                    return false;
+            }
+        });
+    }
+
+
+    // obtener desde la BD los clientes
+    /** Se le agrega al metodo que al cargar un nuevo dato,
+     * la búsqueda no se reinicia a la lista original
+     */
+    private void cargarClientes(){
+        try {
+            listaClientes.setAll(clienteDao.obtenerTodos());
+        } catch (PersistenciaException e) {
+            lblMensajeError.setText((e.getMessage()));
+            lblMensajeError.setTextFill(javafx.scene.paint.Color.web("B83232"));
         }
     }
 
