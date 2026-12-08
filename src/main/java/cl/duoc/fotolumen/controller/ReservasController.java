@@ -18,16 +18,7 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.Alert;
-import javafx.scene.control.Button;
-import javafx.scene.control.ButtonType;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.Label;
-import javafx.scene.control.TableCell;
-import javafx.scene.control.TableColumn;
-import javafx.scene.control.TableView;
-import javafx.scene.control.TextField;
-import javafx.scene.control.Tooltip;
+import javafx.scene.control.*;
 import javafx.scene.layout.HBox;
 import javafx.stage.Stage;
 import javafx.scene.layout.Region;
@@ -229,6 +220,33 @@ public class ReservasController {
         // Las columnas con texto largo muestran el contenido completo en un tooltip
         agregarTooltip(colDatos);
         agregarTooltip(colCliente);
+
+        // Cambiar estilo de la fila de acuerdo al estado de la reserva
+        // Aplicar un estilo diferente a cada fila según el estado de la reserva
+
+        tablaReservas.setRowFactory(tabla -> new TableRow<>() {
+            @Override
+            protected void updateItem(ReservaFoto reserva, boolean vacia) {
+                super.updateItem(reserva, vacia);
+                // Limpiar estilos anteriores
+                setStyle("");
+
+                if (vacia || reserva == null) {
+                    return;
+                }
+                switch (reserva.getEstado().toLowerCase()) {
+                    case "pendiente":
+                        setStyle("-fx-background-color: #F4E9CD;");
+                        break;
+                    case "en proceso":
+                        setStyle("-fx-background-color: #B8D9E8;");
+                        break;
+                    case "finalizada":
+                        setStyle("-fx-background-color: #B9D8B5;");
+                        break;
+                }
+            }
+        });
 
         tablaReservas.setPlaceholder(new Label("No hay solicitudes para mostrar."));
     }
