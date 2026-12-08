@@ -1,10 +1,12 @@
 package cl.duoc.fotolumen.controller;
 
+import cl.duoc.fotolumen.dao.ClienteMySQLDAO;
 import cl.duoc.fotolumen.repository.ClienteRepository;
 import cl.duoc.fotolumen.dao.PersistenciaException;
 import cl.duoc.fotolumen.model.Cliente;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.collections.transformation.SortedList;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -20,7 +22,8 @@ import java.io.IOException;
 
 public class ClientesController {
     // Conexión con operaciones de la tabla Cliente
-    private final ClienteRepository clienteRepository = new ClienteRepository();
+    private final ClienteRepository clienteRepository =
+            new ClienteRepository(new ClienteMySQLDAO());
 
     private static final String COLOR_ERROR = "#B83232";
     private static final String COLOR_EXITO = "#287A46";
@@ -159,7 +162,9 @@ public class ClientesController {
         // Filtrar lista
         clientesFiltrados = new FilteredList<>(listaClientes, p-> true);
         // Mostrar lista filtrada
-        tablaClientes.setItems(clientesFiltrados);
+        SortedList<Cliente> clientesOrdenados = new SortedList<>(clientesFiltrados);
+        clientesOrdenados.comparatorProperty().bind(tablaClientes.comparatorProperty());
+        tablaClientes.setItems(clientesOrdenados);
         // Detectar cambios en txtBuscarCliente
         txtBuscarCliente.textProperty().addListener((observable, valorAnterior, valorNuevo) -> {
             filtrarClientes();

@@ -1,5 +1,7 @@
 package cl.duoc.fotolumen.controller;
 
+import cl.duoc.fotolumen.dao.ClienteMySQLDAO;
+import cl.duoc.fotolumen.dao.ReservaMySQLDAO;
 import cl.duoc.fotolumen.repository.ClienteRepository;
 import cl.duoc.fotolumen.repository.ReservaRepository;
 import cl.duoc.fotolumen.dao.PersistenciaException;
@@ -118,8 +120,10 @@ public class ReservasController {
     // Colecciones (observable) y acceso a datos (DAO)
     private final ObservableList<ReservaFoto> listaReservas = FXCollections.observableArrayList();
     private FilteredList<ReservaFoto> reservasFiltradas;
-    private final ReservaRepository reservaRepository = new ReservaRepository();
-    private final ClienteRepository clienteRepository = new ClienteRepository();
+    private final ReservaRepository reservaRepository =
+            new ReservaRepository(new ReservaMySQLDAO());
+    private final ClienteRepository clienteRepository =
+            new ClienteRepository(new ClienteMySQLDAO());
 
     // Control de la edición en dos pasos (editar -> confirmar)
     private boolean edicionPendiente = false;

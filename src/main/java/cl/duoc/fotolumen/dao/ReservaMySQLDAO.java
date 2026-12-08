@@ -45,6 +45,9 @@ public class ReservaMySQLDAO implements ReservaDAO {
                     + "cantidad_personas = ?, fondo = ?, escala = ?, edicion = ? "
                     + "WHERE codigo = ?";
 
+    private static final String SQL_ACTUALIZAR_CODIGO =
+            "UPDATE reserva_foto SET codigo = ? WHERE id_reserva = ?";
+
     // Eliminar reserva
     private static final String SQL_DELETE =
             "DELETE FROM reserva_foto WHERE codigo = ?";
@@ -94,52 +97,49 @@ public class ReservaMySQLDAO implements ReservaDAO {
     // Inserta nueva reserva 'Retrato' o 'Producto'
     @Override
     public void inserta(ReservaFoto reservaFoto) throws PersistenciaException {
-        // código temporal para insertar antes de conocer el ID
-        String codigoTemporal = UUID.randomUUID().toString().substring(0,8);
+        String codigoTemporal = UUID.randomUUID().toString().substring(0, 8);
 
-        try (Connection con = ConexionBD.getConnection();
-             PreparedStatement ps = con.prepareStatement(SQL_INSERT, Statement.RETURN_GENERATED_KEYS)) {
+        try (Connection con = ConexionBD.getConnection()) {
+            con.setAutoCommit(false);
 
-            // código temporal
-            ps.setString(1, codigoTemporal);
-            // código cliente
-            ps.setString(2, reservaFoto.getCliente().getCodigo());
-            // datos generales
-            ps.setString(3, reservaFoto.getTipo());
-            ps.setInt(4, reservaFoto.getCantSesiones());
-            ps.setString(5, reservaFoto.getEstado());
+            try (PreparedStatement ps = con.prepareStatement(SQL_INSERT, Statement.RETURN_GENERATED_KEYS)) {
+                ps.setString(1, codigoTemporal);
+                ps.setString(2, reservaFoto.getCliente().getCodigo());
+                ps.setString(3, reservaFoto.getTipo());
+                ps.setInt(4, reservaFoto.getCantSesiones());
+                ps.setString(5, reservaFoto.getEstado());
+                asignarCamposEspecificos(ps, reservaFoto, 6);
+                ps.executeUpdate();
 
-            // Atributos específicos de cada subtipo
-            asignarCamposEspecificos(ps, reservaFoto, 6);
-
-            ps.executeUpdate();
-
-            // Recupera el id autogenerado y se lo asigna al objeto
-            try (ResultSet keys = ps.getGeneratedKeys()) {
-                if (keys.next()) {
-                    int idGenerado = keys.getInt(1);
-                    // Generar código definitivo
-                    String codigoFinal = String.format("FOT-%04d", idGenerado);
-                    //Actualizar código en la BD
-                    String sqlCodigo = "UPDATE reserva_foto SET codigo = ? WHERE id_reserva = ?";
-
-                    try (PreparedStatement psCodigo = con.prepareStatement(sqlCodigo)) {
-                        psCodigo.setString(1, codigoFinal);
-                        psCodigo.setInt(2, idGenerado);
-                        psCodigo.executeUpdate();
+                int idGenerado;
+                try (ResultSet keys = ps.getGeneratedKeys()) {
+                    if (!keys.next()) {
+                        throw new SQLException("No se pudo recuperar el ID generado.");
                     }
-                    // Asignar ID y código definitivo al objeto
-                    reservaFoto.setId(idGenerado);
-                    reservaFoto.setCodigo(codigoFinal);
-
-                }else {
-                    throw new PersistenciaException("ERROR: no se pudo recuperar el ID generado.");
+                    idGenerado = keys.getInt(1);
                 }
+
+                String codigoFinal = String.format("FOT-%04d", idGenerado);
+                try (PreparedStatement psCodigo = con.prepareStatement(SQL_ACTUALIZAR_CODIGO)) {
+                    psCodigo.setString(1, codigoFinal);
+                    psCodigo.setInt(2, idGenerado);
+                    if (psCodigo.executeUpdate() == 0) {
+                        throw new SQLException("No se pudo actualizar el código de la reserva.");
+                    }
+                }
+
+                con.commit();
+                reservaFoto.setId(idGenerado);
+                reservaFoto.setCodigo(codigoFinal);
+
+            } catch (SQLException e) {
+                con.rollback();
+                throw e;
             }
 
         } catch (SQLIntegrityConstraintViolationException e) {
-            // código repetido o cliente inexistente (id_cliente NULL / FK)
-            throw new PersistenciaException("ERROR: no se pudo guardar la reserva, verifique que el cliente exista.", e);
+            throw new PersistenciaException(
+                    "ERROR: no se pudo guardar la reserva, verifique que el cliente exista.", e);
         } catch (SQLException e) {
             throw new PersistenciaException("Error al insertar la reserva", e);
         }

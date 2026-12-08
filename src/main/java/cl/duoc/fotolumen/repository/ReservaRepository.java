@@ -7,13 +7,15 @@ import cl.duoc.fotolumen.dao.PersistenciaException;
 import cl.duoc.fotolumen.model.ReservaFoto;
 
 import java.util.List;
+import java.util.Objects;
 
 public class ReservaRepository {
 
+    // ReservaRepository
     private final ReservaDAO reservaDAO;
 
-    public ReservaRepository() {
-        this.reservaDAO = new ReservaMySQLDAO();
+    public ReservaRepository(ReservaDAO reservaDAO) {
+        this.reservaDAO = Objects.requireNonNull(reservaDAO);
     }
 
     public List<ReservaFoto> obtenerTodos() throws PersistenciaException {

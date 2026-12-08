@@ -7,13 +7,15 @@ import cl.duoc.fotolumen.dao.PersistenciaException;
 import cl.duoc.fotolumen.model.Cliente;
 
 import java.util.List;
+import java.util.Objects;
 
 public class ClienteRepository {
 
+    // ClienteRepository
     private final ClienteDao clienteDao;
 
-    public ClienteRepository() {
-        this.clienteDao = new ClienteMySQLDAO();
+    public ClienteRepository(ClienteDao clienteDao) {
+        this.clienteDao = Objects.requireNonNull(clienteDao);
     }
 
     public List<Cliente> obtenerTodos() throws PersistenciaException {
