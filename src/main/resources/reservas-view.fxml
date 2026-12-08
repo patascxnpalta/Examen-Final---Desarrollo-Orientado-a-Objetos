@@ -119,7 +119,7 @@
                   <Font name="Times New Roman Bold Italic" size="14.0" />
                </font>
             </Button>
-            <Button fx:id="btnEliminarReserva" layoutX="43.0" layoutY="387.0" mnemonicParsing="false" prefHeight="26.0" prefWidth="125.0" style="-fx-text-fill: #3b6a81; -fx-cursor: hand;" text="Eliminar Reserva">
+            <Button fx:id="btnEliminarReserva" layoutX="43.0" layoutY="387.0" mnemonicParsing="false" onAction="#eliminarReserva" prefHeight="26.0" prefWidth="125.0" style="-fx-text-fill: #3b6a81; -fx-cursor: hand;" text="Eliminar Reserva">
                <font>
                   <Font name="Times New Roman Bold Italic" size="14.0" />
                </font>

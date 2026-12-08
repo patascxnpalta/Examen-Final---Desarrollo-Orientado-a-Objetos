@@ -82,7 +82,7 @@
                         <Font name="Times New Roman Bold Italic" size="14.0" />
                      </font>
                   </Label>
-                  <Button fx:id="btnEliminarCliente" layoutX="8.0" layoutY="79.0" mnemonicParsing="false" prefHeight="42.0" prefWidth="77.0" style="-fx-text-fill: #3a5e6e; -fx-cursor: hand;" text="Eliminar Cliente" textAlignment="CENTER" wrapText="true">
+                  <Button fx:id="btnEliminarCliente" layoutX="8.0" layoutY="79.0" mnemonicParsing="false" onAction="#eliminarCliente" prefHeight="42.0" prefWidth="77.0" style="-fx-text-fill: #3a5e6e; -fx-cursor: hand;" text="Eliminar Cliente" textAlignment="CENTER" wrapText="true">
                      <font>
                         <Font name="Times New Roman Bold Italic" size="13.0" />
                      </font>
