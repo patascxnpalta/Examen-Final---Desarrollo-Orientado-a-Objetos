@@ -316,7 +316,7 @@ public class ClientesController {
             }else {
                 txtNombreCliente.clear();
                 txtCorreoCliente.clear();lblMensajeError.setText("Error: Código inválido. No existe cliente con este código ");
-                lblMensajeError.setTextFill(javafx.scene.paint.Color.web("#83232"));
+                lblMensajeError.setTextFill(javafx.scene.paint.Color.web("#B83232"));
                 
             }
         } catch (PersistenciaException e) {
