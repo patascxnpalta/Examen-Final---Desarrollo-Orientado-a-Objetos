@@ -71,8 +71,8 @@ public class Retrato extends ReservaFoto implements Resumible{
         return   "Tipo: " + getTipo() + ", "
                 + "Sesiones: " + getCantSesiones() + ", "
                 + "Personas: " + getPersonas() + ", "
-                + "Fondo" + capitalizar(fondo) + ", "
-                + "Estado:" + getEstado();
+                + "Fondo: " + capitalizar(fondo) + ", "
+                + "Estado: " + getEstado();
     }
 
     @Override
@@ -80,7 +80,7 @@ public class Retrato extends ReservaFoto implements Resumible{
         return   "Código: " + getCodigo() + ", "
                 + "Cliente: " + getCliente().getNombre() + ", "
                 + obtenerDatos() + ", "
-                + "Valor total:" + calcularValor();
+                + "Valor total: " + calcularValor();
     }
 
     // Deja en mayúscula la primera letra

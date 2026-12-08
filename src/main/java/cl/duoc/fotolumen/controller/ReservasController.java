@@ -30,6 +30,7 @@ import javafx.scene.control.TextField;
 import javafx.scene.control.Tooltip;
 import javafx.scene.layout.HBox;
 import javafx.stage.Stage;
+import javafx.scene.layout.Region;
 
 import java.io.IOException;
 import java.text.NumberFormat;
@@ -202,6 +203,7 @@ public class ReservasController {
 
     // Define qué muestra cada columna de la tabla
     private void configurarTabla() {
+        tablaReservas.setFixedCellSize(-1);
 
         colSolicitud.setCellValueFactory(cell ->
                 new SimpleStringProperty(cell.getValue().getCodigo()));
@@ -231,12 +233,20 @@ public class ReservasController {
         tablaReservas.setPlaceholder(new Label("No hay solicitudes para mostrar."));
     }
 
-    // Muestra el texto completo de la celda al pasar el mouse
+    // Permite mostrar textos largos en varias líneas
     private void agregarTooltip(TableColumn<ReservaFoto, String> columna) {
+
         columna.setCellFactory(col -> new TableCell<>() {
+
+            {
+                setWrapText(true);
+                setPrefHeight(Region.USE_COMPUTED_SIZE);
+            }
+
             @Override
             protected void updateItem(String texto, boolean vacio) {
                 super.updateItem(texto, vacio);
+
                 setText(vacio ? null : texto);
                 setTooltip(vacio || texto == null ? null : new Tooltip(texto));
             }
@@ -368,8 +378,6 @@ public class ReservasController {
 
             edicionPendiente = true;
             codigoEnEdicion = codigo;
-            btnAvanzarEstado.setVisible(false);
-            btnAvanzarEstado.setManaged(false);
 
             // El código no se puede cambiar mientras se espera la confirmación
             txtCodigoReserva.setDisable(true);
@@ -444,6 +452,14 @@ public class ReservasController {
                 return;
             }
             cargarFormulario(reserva);
+
+            // Mostrar el botón de avanzar estado
+            btnAvanzarEstado.setVisible(true);
+            btnAvanzarEstado.setManaged(true);
+
+            // Si está finalizada, no puede avanzar
+            btnAvanzarEstado.setDisable("Finalizada".equals(reserva.getEstado()));
+
             mostrarExito("Reserva encontrada correctamente.");
 
         } catch (IllegalArgumentException | PersistenciaException e) {
@@ -648,7 +664,22 @@ public class ReservasController {
 
     @FXML
     private void avanzarEstado() {
-        ReservaFoto reserva = tablaReservas.getSelectionModel().getSelectedItem();
+        String codigo = txtCodigoReserva.getText().trim();
+        ReservaFoto reserva;
+
+        try {
+            reserva = reservaRepository.obtenerReserva(codigo);
+
+            if (reserva == null) {
+                mostrarError("No se encontró la reserva.");
+                return;
+            }
+
+        } catch (PersistenciaException e) {
+            mostrarError(e.getMessage());
+            return;
+        }
+
 
         if (reserva == null) {
             mostrarError("Seleccione una reserva.");

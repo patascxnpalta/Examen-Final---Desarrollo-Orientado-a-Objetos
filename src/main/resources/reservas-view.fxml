@@ -21,10 +21,10 @@
             </Label>
             <TableView fx:id="tablaReservas" layoutX="347.0" layoutY="143.0" prefHeight="283.0" prefWidth="515.0" style="-fx-background-color: #ffffff; -fx-border-color: #3b6a81; -fx-border-width: 3px; -fx-background-radius: 12px; -fx-border-radius: 3px; -fx-background-insets: 0; -fx-border-insets: 0; -fx-table-cell-border-color: #3b6a81;" stylesheets="@estiloTablaReserva.css">
               <columns>
-                <TableColumn fx:id="colSolicitud" prefWidth="89.20001220703125" text="Solicitud" />
-                <TableColumn fx:id="colDatos" prefWidth="138.800048828125" text="Datos" />
-                  <TableColumn fx:id="colCostoTotal" minWidth="0.0" prefWidth="86.0" text="Costo total" />
-                  <TableColumn fx:id="colCliente" prefWidth="192.0" text="Cliente" />
+                <TableColumn fx:id="colSolicitud" prefWidth="65.60000610351562" text="Solicitud" />
+                <TableColumn fx:id="colDatos" prefWidth="189.19998168945312" text="Datos" />
+                  <TableColumn fx:id="colCostoTotal" minWidth="0.0" prefWidth="79.5999755859375" text="Costo total" />
+                  <TableColumn fx:id="colCliente" prefWidth="173.0" text="Cliente" />
               </columns>
             </TableView>
             <TextField fx:id="txtBuscarReserva" layoutX="347.0" layoutY="110.0" prefHeight="26.0" prefWidth="344.0" />

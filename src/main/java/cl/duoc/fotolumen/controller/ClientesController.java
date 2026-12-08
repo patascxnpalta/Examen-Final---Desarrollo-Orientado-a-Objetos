@@ -1,6 +1,5 @@
 package cl.duoc.fotolumen.controller;
 
-import cl.duoc.fotolumen.dao.ClienteDao;
 import cl.duoc.fotolumen.repository.ClienteRepository;
 import cl.duoc.fotolumen.dao.PersistenciaException;
 import cl.duoc.fotolumen.model.Cliente;
@@ -346,13 +345,13 @@ public class ClientesController {
         }
 
         try {
-            if (ClienteDao.obtenerClientes(codigo) == null) {
+            if (clienteRepository.obtenerClientes(codigo) == null) {
                 mostrarMensaje("ERROR: No existe un cliente con el código " + codigo + ".", COLOR_ERROR);
                 return;
             }
 
             // Verificar antes de pedir confirmación
-            if (ClienteDao.tieneReservas(codigo)) {
+            if (clienteRepository.tieneReservas(codigo)) {
                 mostrarMensaje("ERROR: No se puede eliminar el cliente " + codigo
                         + " porque tiene reservas asociadas.", COLOR_ERROR);
                 return;
@@ -373,7 +372,7 @@ public class ClientesController {
             }
 
             // El DAO vuelve a verificar la regla dentro de una transacción
-            ClienteDao.eliminar(codigo);
+            clienteRepository.eliminar(codigo);
 
             cargarClientes();
             txtCodigoCliente.clear();

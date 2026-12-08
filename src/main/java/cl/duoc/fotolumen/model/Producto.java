@@ -80,8 +80,8 @@ public class Producto extends ReservaFoto implements Resumible{
         return   "Tipo: " + getTipo() + ", "
                 + "Sesiones: " + getCantSesiones() + ", "
                 + "Escala: " + capitalizar(escala) + ", "
-                + "Edición" + capitalizar(edicion) + ", "
-                + "Estado:" + getEstado();
+                + "Edición: " + capitalizar(edicion) + ", "
+                + "Estado: " + getEstado();
     }
 
     @Override
