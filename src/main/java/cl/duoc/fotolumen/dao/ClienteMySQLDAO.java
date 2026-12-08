@@ -77,39 +77,49 @@ public class ClienteMySQLDAO implements ClienteDao {
 
     @Override
     public void inserta(Cliente cliente) throws PersistenciaException {
-        try (Connection con = ConexionBD.getConnection();
-             PreparedStatement ps = con.prepareStatement(SQL_INSERT, Statement.RETURN_GENERATED_KEYS)) {
+        try (Connection con = ConexionBD.getConnection()) {
+            con.setAutoCommit(false);
 
-            ps.setString(1, cliente.getNombre());
-            ps.setString(2, cliente.getCorreo());
+            try (PreparedStatement ps = con.prepareStatement(SQL_INSERT, Statement.RETURN_GENERATED_KEYS)) {
 
-            ps.executeUpdate();
+                ps.setString(1, cliente.getNombre());
+                ps.setString(2, cliente.getCorreo());
 
-            // Obtener ID de MySQL
-            try (ResultSet rs = ps.getGeneratedKeys()) {
-                if(rs.next()) {
+                ps.executeUpdate();
+
+                String codigo;
+                // Obtener ID de MySQL
+                try (ResultSet rs = ps.getGeneratedKeys()) {
+                    if (!rs.next()) {
+                        throw new SQLException("ERROR: No se pudo generar el código del cliente.");
+                    }
                     int id = rs.getInt(1);
                     // Generar código
-                    String codigo = String.format("ENT-%04d", id);
+                    codigo = String.format("ENT-%04d", id);
 
                     // Actualización código
                     try (PreparedStatement psCodigo = con.prepareStatement(SQL_ACTUALIZAR_CODIGO)) {
                         psCodigo.setString(1, codigo);
-                        psCodigo.setInt(2,id);
-                        if(psCodigo.executeUpdate()== 0){
+                        psCodigo.setInt(2, id);
+                        if (psCodigo.executeUpdate() == 0) {
                             throw new SQLException("ERROR: No se pudo actualizar el código del cliente.");
                         }
                     }
-                    // Guardar codigo en objeto Cliente
-                    cliente.setCodigo(codigo);
-                } else {
-                    throw new SQLException("ERROR: No se pudo generar el código del cliente.");
                 }
+
+                con.commit();
+                // Guardar código en objeto Cliente
+                cliente.setCodigo(codigo);
+
+            } catch (SQLException e) {
+                con.rollback();
+                throw e;
             }
 
-        } catch (SQLIntegrityConstraintViolationException e){
-            throw new PersistenciaException("Ya existe un cliente con el codigo " + cliente.getCodigo(), e);
-        }catch (SQLException e) {
+        } catch (SQLIntegrityConstraintViolationException e) {
+            e.printStackTrace();
+            throw new PersistenciaException("No se pudo registrar el cliente: ya existe un cliente con esos datos", e);
+        } catch (SQLException e) {
             e.printStackTrace();
             throw new PersistenciaException("Error al insertar el cliente", e);
         }

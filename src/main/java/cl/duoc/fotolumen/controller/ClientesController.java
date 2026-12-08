@@ -165,6 +165,14 @@ public class ClientesController {
             filtrarClientes();
         });
 
+        tablaClientes.getSelectionModel().selectedItemProperty().addListener((observable, anterior, cliente) -> {
+            if (cliente != null && !confirmacionEdicionPendiente) {
+                txtCodigoCliente.setText(cliente.getCodigo());
+                txtNombreCliente.setText(cliente.getNombre());
+                txtCorreoCliente.setText(cliente.getCorreo());
+            }
+        });
+
         // Cargar registros
         cargarClientes();
     }
