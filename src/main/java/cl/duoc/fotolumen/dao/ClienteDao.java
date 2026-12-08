@@ -10,7 +10,9 @@ public interface ClienteDao {
     List<Cliente> obtenerTodos() throws PersistenciaException;
 
     // Obtiene los Clientes que coincidan con el codigo
-    Cliente obtenerClientes(String codigo) throws PersistenciaException;
+    static Cliente obtenerClientes(String codigo) throws PersistenciaException {
+        return null;
+    }
 
     // Guarda en la fuente de datos los clientes nuevos
     void inserta(Cliente cliente) throws PersistenciaException;
@@ -19,8 +21,11 @@ public interface ClienteDao {
     void actualizar(Cliente cliente) throws PersistenciaException;
 
     // Indica si el cliente tiene al menos una reserva asociada (sin importar su estado)
-    boolean tieneReservas(String codigo) throws PersistenciaException;
+    static boolean tieneReservas(String codigo) throws PersistenciaException {
+        return false;
+    }
 
     // Elimina el cliente que coincida con el codigo indicado
-    void eliminar(String codigo) throws PersistenciaException;
+    static void eliminar(String codigo) throws PersistenciaException {
+    }
 }

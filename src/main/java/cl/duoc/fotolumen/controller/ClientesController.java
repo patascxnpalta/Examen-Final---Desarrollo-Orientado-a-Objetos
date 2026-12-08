@@ -1,5 +1,6 @@
 package cl.duoc.fotolumen.controller;
 
+import cl.duoc.fotolumen.dao.ClienteDao;
 import cl.duoc.fotolumen.repository.ClienteRepository;
 import cl.duoc.fotolumen.dao.PersistenciaException;
 import cl.duoc.fotolumen.model.Cliente;
@@ -21,6 +22,11 @@ import java.io.IOException;
 public class ClientesController {
     // Conexión con operaciones de la tabla Cliente
     private final ClienteRepository clienteRepository = new ClienteRepository();
+
+    private static final String COLOR_ERROR = "#B83232";
+    private static final String COLOR_EXITO = "#287A46";
+    private static final String COLOR_INFO = "#3b6a81";
+
 
     // Importar elementos de la ventana clientes-view.fxml
     @FXML
@@ -322,6 +328,68 @@ public class ClientesController {
             lblMensajeError.setText(e.getMessage());
             lblMensajeError.setTextFill(javafx.scene.paint.Color.web("#B83232"));
         }
+    }
+
+    @FXML
+    private void eliminarCliente() {
+        // No se puede eliminar mientras hay una edición esperando confirmación
+        if (confirmacionEdicionPendiente) {
+            mostrarMensaje("Confirme o cancele la edición pendiente antes de eliminar un cliente.", COLOR_ERROR);
+            return;
+        }
+
+        String codigo = txtCodigoCliente.getText().trim();
+
+        if (codigo.isEmpty()) {
+            mostrarMensaje("ERROR: Ingrese o seleccione el código del cliente que desea eliminar.", COLOR_ERROR);
+            return;
+        }
+
+        try {
+            if (ClienteDao.obtenerClientes(codigo) == null) {
+                mostrarMensaje("ERROR: No existe un cliente con el código " + codigo + ".", COLOR_ERROR);
+                return;
+            }
+
+            // Verificar antes de pedir confirmación
+            if (ClienteDao.tieneReservas(codigo)) {
+                mostrarMensaje("ERROR: No se puede eliminar el cliente " + codigo
+                        + " porque tiene reservas asociadas.", COLOR_ERROR);
+                return;
+            }
+
+            // Pedir confirmación antes de borrar
+            Alert alerta = new Alert(Alert.AlertType.CONFIRMATION,
+                    "¿Está seguro de que desea eliminar al cliente " + codigo
+                            + "?\nEsta acción no se puede deshacer.",
+                    ButtonType.YES, ButtonType.NO);
+            alerta.setTitle("Confirmar eliminación");
+            alerta.setHeaderText(null);
+            alerta.initOwner(tablaClientes.getScene().getWindow());
+
+            if (alerta.showAndWait().orElse(ButtonType.NO) != ButtonType.YES) {
+                mostrarMensaje("Eliminación cancelada.", COLOR_INFO);
+                return;
+            }
+
+            // El DAO vuelve a verificar la regla dentro de una transacción
+            ClienteDao.eliminar(codigo);
+
+            cargarClientes();
+            txtCodigoCliente.clear();
+            txtNombreCliente.clear();
+            txtCorreoCliente.clear();
+            tablaClientes.getSelectionModel().clearSelection();
+
+            mostrarMensaje("Validación exitosa: Cliente " + codigo + " eliminado correctamente.", COLOR_EXITO);
+
+        } catch (PersistenciaException | IllegalArgumentException e) {
+            mostrarMensaje(e.getMessage(), COLOR_ERROR);
+        }
+    }
+    private void mostrarMensaje(String mensaje, String color) {
+        lblMensajeError.setText(mensaje);
+        lblMensajeError.setTextFill(javafx.scene.paint.Color.web(color));
     }
 
 
