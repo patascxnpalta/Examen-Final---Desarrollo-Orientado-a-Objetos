@@ -76,13 +76,18 @@
                      </font>
                   </Label>
                   <ComboBox fx:id="cbxEdicion" layoutX="152.0" layoutY="216.0" prefHeight="25.0" prefWidth="125.0" style="-fx-cursor: hand;" />
-                  <Label layoutX="82.0" layoutY="81.0" prefHeight="25.0" prefWidth="114.0" style="-fx-text-fill: #3b6a81;" text="Código del cliente:" wrapText="true">
+                  <Label layoutX="13.0" layoutY="81.0" prefHeight="25.0" prefWidth="114.0" style="-fx-text-fill: #3b6a81;" text="Código del cliente:" wrapText="true">
                      <font>
                         <Font name="Times New Roman Bold Italic" size="14.0" />
                      </font>
                   </Label>
-                  <TextField fx:id="txtCodigoCliente" layoutX="77.0" layoutY="106.0" prefHeight="26.0" prefWidth="125.0" />
+                  <TextField fx:id="txtCodigoCliente" layoutX="10.0" layoutY="106.0" prefHeight="26.0" prefWidth="125.0" />
                   <Button fx:id="btnIngresarReserva" layoutX="83.0" layoutY="250.0" mnemonicParsing="false" onAction="#ingresarReserva" prefHeight="26.0" prefWidth="126.0" style="-fx-text-fill: #3b6a81; -fx-cursor: hand;" text="Ingresar Reserva">
+                     <font>
+                        <Font name="Times New Roman Bold Italic" size="14.0" />
+                     </font>
+                  </Button>
+                  <Button fx:id="btnAvanzarEstado" layoutX="146.0" layoutY="106.0" mnemonicParsing="false" onAction="#avanzarEstado" prefHeight="26.0" prefWidth="126.0" style="-fx-text-fill: #3b6a81; -fx-cursor: hand;" text="Avanzar de estado">
                      <font>
                         <Font name="Times New Roman Bold Italic" size="14.0" />
                      </font>
@@ -109,7 +114,7 @@
                      </font></Button>
                </children>
             </HBox>
-            <Button fx:id="btnEditarReserva" layoutX="42.0" layoutY="344.0" mnemonicParsing="false" prefHeight="26.0" prefWidth="106.0" style="-fx-text-fill: #3b6a81; -fx-cursor: hand;" text="Editar Reserva">
+            <Button fx:id="btnEditarReserva" layoutX="42.0" layoutY="344.0" mnemonicParsing="false" onAction="#editarReserva" prefHeight="26.0" prefWidth="106.0" style="-fx-text-fill: #3b6a81; -fx-cursor: hand;" text="Editar Reserva">
                <font>
                   <Font name="Times New Roman Bold Italic" size="14.0" />
                </font>
@@ -127,7 +132,7 @@
                      </font>
                   </Label>
                   <TextField fx:id="txtCodigoReserva" layoutX="9.0" layoutY="36.0" prefHeight="26.0" prefWidth="125.0" />
-                  <Button fx:id="btnCancelarEdicion" layoutX="33.0" layoutY="69.0" mnemonicParsing="false" prefHeight="16.0" prefWidth="77.0" style="-fx-text-fill: #3b6a81; -fx-cursor: hand;" text="Cancelar">
+                  <Button fx:id="btnCancelarEdicion" layoutX="33.0" layoutY="69.0" mnemonicParsing="false" onAction="#cancelarEdicion" prefHeight="16.0" prefWidth="77.0" style="-fx-text-fill: #3b6a81; -fx-cursor: hand;" text="Cancelar">
                      <font>
                         <Font name="Times New Roman Bold Italic" size="14.0" />
                      </font>

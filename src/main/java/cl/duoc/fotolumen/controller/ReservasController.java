@@ -1,10 +1,8 @@
 package cl.duoc.fotolumen.controller;
 
-import cl.duoc.fotolumen.dao.ClienteDao;
-import cl.duoc.fotolumen.dao.ClienteMySQLDAO;
+import cl.duoc.fotolumen.repository.ClienteRepository;
+import cl.duoc.fotolumen.repository.ReservaRepository;
 import cl.duoc.fotolumen.dao.PersistenciaException;
-import cl.duoc.fotolumen.dao.ReservaDAO;
-import cl.duoc.fotolumen.dao.ReservaMySQLDAO;
 import cl.duoc.fotolumen.model.Cliente;
 import cl.duoc.fotolumen.model.Producto;
 import cl.duoc.fotolumen.model.ReservaFoto;
@@ -95,9 +93,6 @@ public class ReservasController {
     private ComboBox<String> cbxEdicion;
 
     @FXML
-    private ComboBox<String> cbxEstado;
-
-    @FXML
     private TextField txtCantSesiones;
 
     @FXML
@@ -124,12 +119,15 @@ public class ReservasController {
     @FXML
     private Button btnCancelarEdicion;
 
+    @FXML
+    private Button btnAvanzarEstado;
+
 
     // Colecciones (observable) y acceso a datos (DAO)
     private final ObservableList<ReservaFoto> listaReservas = FXCollections.observableArrayList();
     private FilteredList<ReservaFoto> reservasFiltradas;
-    private final ReservaDAO dao = new ReservaMySQLDAO();
-    private final ClienteDao clienteDao = new ClienteMySQLDAO();
+    private final ReservaRepository reservaRepository = new ReservaRepository();
+    private final ClienteRepository clienteRepository = new ClienteRepository();
 
     // Control de la edición en dos pasos (editar -> confirmar)
     private boolean edicionPendiente = false;
@@ -174,7 +172,8 @@ public class ReservasController {
         cbxFondo.getItems().setAll("Simple", "Especial");
         cbxEscala.getItems().setAll("Pequeña", "Grande");
         cbxEdicion.getItems().setAll("Básica", "Avanzada");
-        cbxEstado.getItems().setAll("Pendiente", "En proceso", "Finalizada");
+        btnAvanzarEstado.setVisible(false);
+        btnAvanzarEstado.setManaged(false);
 
         configurarTabla();
         configurarBuscador();
@@ -186,6 +185,14 @@ public class ReservasController {
         tablaReservas.getSelectionModel().selectedItemProperty().addListener((observable, anterior, reserva) -> {
             if (reserva != null && !edicionPendiente) {
                 cargarFormulario(reserva);
+                btnAvanzarEstado.setVisible(true);
+                btnAvanzarEstado.setManaged(true);
+                // Reserva finalizada no puede avanzar más
+                btnAvanzarEstado.setDisable("Finalizada".equals(reserva.getEstado()));
+
+            }else {
+                btnAvanzarEstado.setVisible(false);
+                btnAvanzarEstado.setManaged(false);
             }
         });
 
@@ -287,7 +294,7 @@ public class ReservasController {
     // Obtiene desde la BD todas las reservas (el filtro activo se mantiene)
     private void cargarReservas() {
         try {
-            listaReservas.setAll(dao.obtenerTodos());
+            listaReservas.setAll(reservaRepository.obtenerTodos());
         } catch (PersistenciaException | IllegalArgumentException e) {
             mostrarError("Error al cargar las reservas: " + e.getMessage());
         }
@@ -317,7 +324,7 @@ public class ReservasController {
 
         try {
             ReservaFoto reserva = construirReservaDesdeFormulario(null);
-            dao.inserta(reserva);
+            reservaRepository.inserta(reserva);
 
             cargarReservas();
             limpiarFormulario();
@@ -347,7 +354,7 @@ public class ReservasController {
             }
 
             try {
-                if (dao.obtenerReserva(codigo) == null) {
+                if (reservaRepository.obtenerReserva(codigo) == null) {
                     mostrarError("ERROR: No existe una reserva con el código " + codigo + ".");
                     return;
                 }
@@ -361,6 +368,8 @@ public class ReservasController {
 
             edicionPendiente = true;
             codigoEnEdicion = codigo;
+            btnAvanzarEstado.setVisible(false);
+            btnAvanzarEstado.setManaged(false);
 
             // El código no se puede cambiar mientras se espera la confirmación
             txtCodigoReserva.setDisable(true);
@@ -377,7 +386,7 @@ public class ReservasController {
             // Paso 2: confirmar y actualizar
             try {
                 ReservaFoto reserva = construirReservaDesdeFormulario(codigoEnEdicion);
-                dao.actualizar(reserva);
+                reservaRepository.actualizar(reserva);
 
                 String codigo = reserva.getCodigo();
                 restablecerEdicion();
@@ -408,6 +417,14 @@ public class ReservasController {
         btnEditarReserva.setText("Editar Reserva");
         btnCancelarEdicion.setVisible(false);
         btnCancelarEdicion.setManaged(false);
+
+        ReservaFoto seleccionada = tablaReservas.getSelectionModel().getSelectedItem();
+
+        if (seleccionada != null) {
+            btnAvanzarEstado.setVisible(true);
+            btnAvanzarEstado.setManaged(true);
+            btnAvanzarEstado.setDisable("Finalizada".equals(seleccionada.getEstado()));
+        }
     }
 
     // Al presionar Enter en el campo "Código de la reserva" se cargan sus datos en el formulario
@@ -420,7 +437,7 @@ public class ReservasController {
         }
 
         try {
-            ReservaFoto reserva = dao.obtenerReserva(codigo);
+            ReservaFoto reserva = reservaRepository.obtenerReserva(codigo);
 
             if (reserva == null) {
                 mostrarError("ERROR: No existe una reserva con el código " + codigo + ".");
@@ -450,7 +467,7 @@ public class ReservasController {
         }
 
         try {
-            ReservaFoto reserva = dao.obtenerReserva(codigo);
+            ReservaFoto reserva = reservaRepository.obtenerReserva(codigo);
 
             if (reserva == null) {
                 mostrarError("ERROR: No existe una reserva con el código " + codigo + ".");
@@ -472,7 +489,7 @@ public class ReservasController {
                 return;
             }
 
-            dao.eliminar(codigo);
+            reservaRepository.eliminar(codigo);
 
             limpiarFormulario();
             cargarReservas();
@@ -497,14 +514,27 @@ public class ReservasController {
         int sesiones = leerEntero(sesionesTexto, "La cantidad de sesiones");
 
         // Validar cliente existente
-        Cliente cliente = clienteDao.obtenerClientes(codigoCliente);
+        Cliente cliente = clienteRepository.obtenerClientes(codigoCliente);
         if (cliente == null) {
             throw new IllegalArgumentException("ERROR: No existe cliente con ese código.");
         }
 
         String codigo = codigoReserva == null ? "" : codigoReserva;
-        // Si no se elige estado, una reserva nueva queda "Pendiente"
-        String estado = cbxEstado.getValue() == null ? "Pendiente" : cbxEstado.getValue();
+
+        // Las reservas nuevas comienzan en Pendiente
+        String estado = "Pendiente";
+
+        // Si estamos editando, conservamos el estado que tiene actualmente
+        if (codigoReserva != null) {
+
+            ReservaFoto reservaExistente = reservaRepository.obtenerReserva(codigoReserva);
+
+            if (reservaExistente == null) {
+                throw new IllegalArgumentException("No se encontró la reserva que desea modificar.");
+            }
+
+            estado = reservaExistente.getEstado();
+        }
 
         if (tipo.equals("Retrato")) {
             String personasTexto = txtCantPersonas.getText().trim();
@@ -543,7 +573,6 @@ public class ReservasController {
         cbxTipoReserva.setValue(reserva.getTipo());
         txtCantSesiones.setText(String.valueOf(reserva.getCantSesiones()));
         txtCodigoCliente.setText(reserva.getCliente().getCodigo());
-        cbxEstado.setValue(reserva.getEstado());
 
         // Limpiar los campos específicos y completar solo los del subtipo
         txtCantPersonas.clear();
@@ -566,7 +595,6 @@ public class ReservasController {
         cbxTipoReserva.setValue(null);
         txtCantSesiones.clear();
         txtCodigoCliente.clear();
-        cbxEstado.setValue(null);
         txtCantPersonas.clear();
         cbxFondo.setValue(null);
         cbxEscala.setValue(null);
@@ -602,4 +630,64 @@ public class ReservasController {
     private void mostrarInfo(String mensaje) {
         mostrarMensaje(mensaje, COLOR_INFO);
     }
+
+
+    private String obtenerSiguienteEstado(String estadoActual) {
+
+        switch (estadoActual) {
+            case "Pendiente":
+                return "En proceso";
+            case "En proceso":
+                return "Finalizada";
+            case "Finalizada":
+                return null;
+            default:
+                return null;
+        }
+    }
+
+    @FXML
+    private void avanzarEstado() {
+        ReservaFoto reserva = tablaReservas.getSelectionModel().getSelectedItem();
+
+        if (reserva == null) {
+            mostrarError("Seleccione una reserva.");
+            return;
+        }
+        String siguienteEstado = obtenerSiguienteEstado(reserva.getEstado());
+
+        if (siguienteEstado == null) {
+            mostrarInfo("La reserva ya se encuentra en su estado final.");
+            return;
+        }
+
+        // Solicitar confirmación antes de cambiar el estado
+        Alert confirmacion = new Alert(Alert.AlertType.CONFIRMATION);
+        confirmacion.setTitle("Confirmar cambio de estado");
+        confirmacion.setHeaderText("¿Está seguro de cambiar el estado?");
+
+        confirmacion.setContentText("El estado de la reserva " + reserva.getCodigo()+ " pasará a ser: " + siguienteEstado);
+
+        confirmacion.initOwner(tablaReservas.getScene().getWindow());
+
+        ButtonType resultado = confirmacion.showAndWait()
+                .orElse(ButtonType.CANCEL);
+
+        if (resultado == ButtonType.OK) {
+            try {
+                reserva.setEstado(siguienteEstado);
+                reservaRepository.actualizar(reserva);
+                cargarReservas();
+                mostrarExito("Estado actualizado a " + siguienteEstado + ".");
+
+            } catch (PersistenciaException | IllegalArgumentException e) {
+                // Recuperar los datos originales desde la BD
+                cargarReservas();
+                mostrarError("Error al cambiar el estado: " + e.getMessage());
+            }
+        }
+    }
+
+
+
 }

@@ -1,7 +1,6 @@
 package cl.duoc.fotolumen.controller;
 
-import cl.duoc.fotolumen.dao.ClienteDao;
-import cl.duoc.fotolumen.dao.ClienteMySQLDAO;
+import cl.duoc.fotolumen.repository.ClienteRepository;
 import cl.duoc.fotolumen.dao.PersistenciaException;
 import cl.duoc.fotolumen.model.Cliente;
 import javafx.collections.FXCollections;
@@ -21,7 +20,7 @@ import java.io.IOException;
 
 public class ClientesController {
     // Conexión con operaciones de la tabla Cliente
-    private ClienteDao clienteDao = new ClienteMySQLDAO();
+    private final ClienteRepository clienteRepository = new ClienteRepository();
 
     // Importar elementos de la ventana clientes-view.fxml
     @FXML
@@ -113,7 +112,7 @@ public class ClientesController {
             // Creación objeto cliente sin código
             Cliente cliente = new Cliente (nombre, correo);
             // Registrar cliente en MySQL
-            clienteDao.inserta(cliente);
+            clienteRepository.inserta(cliente);
             cargarClientes();       //---> carga inmediatamente los nuevos registros, actualiza la tabla
 
             // Mensaje validación exitosa
@@ -216,7 +215,7 @@ public class ClientesController {
      */
     private void cargarClientes(){
         try {
-            listaClientes.setAll(clienteDao.obtenerTodos());
+            listaClientes.setAll(clienteRepository.obtenerTodos());
         } catch (PersistenciaException e) {
             lblMensajeError.setText((e.getMessage()));
             lblMensajeError.setTextFill(javafx.scene.paint.Color.web("B83232"));
@@ -262,7 +261,7 @@ public class ClientesController {
                         txtNombreCliente.getText().trim(),
                         txtCorreoCliente.getText().trim()
                 );
-                clienteDao.actualizar(cliente);
+                clienteRepository.actualizar(cliente);
                 lblMensajeError.setText("Validación exitosa: Cliente actualizado correctamente");
                 lblMensajeError.setTextFill(javafx.scene.paint.Color.web("#287A46"));
                 // Actualizar tabla
@@ -307,7 +306,7 @@ public class ClientesController {
             txtCorreoCliente.clear();
             return;
         } try {
-            Cliente cliente = clienteDao.obtenerClientes(codigo);
+            Cliente cliente = clienteRepository.obtenerClientes(codigo);
             if (cliente != null) {
                 txtNombreCliente.setText(cliente.getNombre());
                 txtCorreoCliente.setText(cliente.getCorreo());
