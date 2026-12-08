@@ -158,9 +158,9 @@ public class ReservaMySQLDAO implements ReservaDAO {
             // Datos generales
             ps.setString(2, reservaFoto.getTipo());
             ps.setInt(3, reservaFoto.getCantSesiones());
-            ps.setString(4, reservaFoto.getEstado());   // usa los parámetros 5 al 8
+            ps.setString(4, reservaFoto.getEstado());
             // Atributos específicos
-            asignarCamposEspecificos(ps,reservaFoto, 5);
+            asignarCamposEspecificos(ps,reservaFoto, 5); // usa los parámetros 5 al 8
             // Identificar reserva a actualizar
             ps.setString(9, reservaFoto.getCodigo());
 
@@ -175,7 +175,7 @@ public class ReservaMySQLDAO implements ReservaDAO {
         } catch (PersistenciaException e) {
             throw new PersistenciaException("Error al actualizar la reserva, verifique que el cliente exista", e);
         } catch (SQLException e) {
-            throw new PersistenciaException("Erro al actualizar la reserva.", e);
+            throw new PersistenciaException("Error al actualizar la reserva.", e);
         }
     }
 
@@ -228,6 +228,7 @@ public class ReservaMySQLDAO implements ReservaDAO {
             throw new SQLException("Tipo de reserva desconocido: "+ tipo);
         }
         reservaFoto.setId(id);
+        reservaFoto.setEstado(rs.getString("estado"));      // constructor recupera el estado
         return reservaFoto;
 
     }

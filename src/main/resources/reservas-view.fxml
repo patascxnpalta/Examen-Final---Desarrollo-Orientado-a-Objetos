@@ -82,7 +82,7 @@
                      </font>
                   </Label>
                   <TextField fx:id="txtCodigoCliente" layoutX="77.0" layoutY="106.0" prefHeight="26.0" prefWidth="125.0" />
-                  <Button fx:id="btnIngresarReserva" layoutX="83.0" layoutY="250.0" mnemonicParsing="false" prefHeight="26.0" prefWidth="126.0" style="-fx-text-fill: #3b6a81; -fx-cursor: hand;" text="Ingresar Reserva">
+                  <Button fx:id="btnIngresarReserva" layoutX="83.0" layoutY="250.0" mnemonicParsing="false" onAction="#ingresarReserva" prefHeight="26.0" prefWidth="126.0" style="-fx-text-fill: #3b6a81; -fx-cursor: hand;" text="Ingresar Reserva">
                      <font>
                         <Font name="Times New Roman Bold Italic" size="14.0" />
                      </font>

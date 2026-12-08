@@ -126,7 +126,7 @@ public class ReservasController {
 
     }
 
-    /* Método para validadr datos de la reserva: solicitud/código,
+    /* Método para validad datos de la reserva: solicitud/código,
         datos (atributos comunes: cant. sesiones, cant. sesiones.
         atributos comunes:  cant personas y tipo de fondo o
         tipo de escala y de edición)
@@ -187,7 +187,100 @@ public class ReservasController {
 
         }
 
+
+    @FXML
+    private void ingresarReserva () {
+        // obtener datos generales
+        String tipo = cbxTipoReserva.getValue();
+        String codigoCliente = txtCodigoCliente.getText().trim();
+        String cantidadTexto = txtCantSesiones.getText().trim();
+
+        // validar campos obligatorios
+        if (tipo == null || codigoCliente.isEmpty() || cantidadTexto.isEmpty()) {
+            mostrarMensaje("Error: complete los campos obligatorios.", "#B83232");
+            return;
+
+        }
+
+        // Validar cantidad de sesiones
+        int sesiones;
+        try {
+            sesiones = Integer.parseInt(cantidadTexto);
+        } catch (NumberFormatException e) {
+            mostrarMensaje("Error: La cantidad de sesiones debe ser un número.", "#B83232");
+            return;
+        }
+        if(sesiones <= 0) {
+            mostrarMensaje ("Error: La cantidad de sesiones debe ser mayor a cero.", "#B83232");
+            return;
+        }
+        // Validad cliente existente
+        Cliente cliente;
+        try {
+            cliente = clienteDao.obtenerClientes(codigoCliente);
+            if (cliente == null) {
+                mostrarMensaje("Error: No existe cliente con ese código.", "#B83232");
+                return;
+            }
+        } catch (PersistenciaException e) {
+            mostrarMensaje("Error al consultar cliente en la Base de Datos.", "#B83232");
+            e.printStackTrace();
+            return;
+        }
+        // Crear objeto
+        ReservaFoto reserva ;
+
+        if(tipo.equals("Retrato")) {
+            // Obtener datos
+            String personasTexto = txtCantPersonas.getText().trim();
+            String fondo = cbxFondo.getValue();
+            if(personasTexto.isEmpty() || fondo == null) {
+                mostrarMensaje("Error: Complete los campos de la reserva Retrato.","#B83232");
+                return;
+            }
+            // Validar cantidad de personas
+            int personas;
+            try {
+                personas = Integer.parseInt(personasTexto);
+            } catch (NumberFormatException e) {
+                mostrarMensaje("Error: La cantidad de personas debe ser un número.", "#B83232");
+                return;
+            }
+            reserva = new Retrato("", sesiones, "Pendiente", cliente, personas, fondo);
+
+        } else if (tipo.equals("Producto")) {
+            // Obtener datos
+            String escala = cbxEscala.getValue();
+            String edicion = cbxEdicion.getValue();
+
+            if(escala == null || edicion == null) {
+                mostrarMensaje("Error: Complete los campos de la reserva Retrato.","#B83232");
+                return;
+            }
+            reserva = new Producto("", sesiones, "Pendiente", cliente, escala, edicion);
+        }else {
+            mostrarMensaje("Error: Tipo de reserva no válido.", "#B83232");
+            return;
+        }
+        // Guardar la reserva en la BD
+        try {
+            dao.inserta(reserva);
+            mostrarMensaje("¡Reserva registrada exitosamente! Código: "+ reserva.getCodigo(), "#287A46");
+
+        }catch (PersistenciaException e) {
+            mostrarMensaje("Error al registrar la reserva en la Base de Datos.", "#B83232");
+            e.printStackTrace();
+        }
     }
+
+    private void mostrarMensaje(String mensaje, String color) {
+        lblMensajeError.setText(mensaje);
+        lblMensajeError.setStyle("-fx-text-fill: "+ color + ";");
+    }
+}
+
+
+
 
 
 
