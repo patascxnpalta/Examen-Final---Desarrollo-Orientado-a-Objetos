@@ -1,7 +1,5 @@
 package cl.duoc.fotolumen.model;
-import cl.duoc.fotolumen.model.ReservaFoto;
-import cl.duoc.fotolumen.model.Resumible;
-import cl.duoc.fotolumen.model.Cliente;
+
 
 public class Retrato extends ReservaFoto implements Resumible{
     // atributos
@@ -10,13 +8,22 @@ public class Retrato extends ReservaFoto implements Resumible{
 
     // Constructor
 
-
-    public Retrato(String codigo, String descripcion, int cantSesiones, String estado,
+    public Retrato(String codigo, int cantSesiones, String estado,
                    Cliente cliente, int personas, String fondo) {
-        super(codigo, descripcion, cantSesiones, estado, cliente);
+        super(codigo, cantSesiones, estado, cliente);
         setPersonas(personas);
         setFondo(fondo);
     }
+
+    // Para reservas nuevas sin código
+    public Retrato(int cantSesiones, String estado, Cliente cliente,
+                   int personas, String fondo) {
+        super(cantSesiones,estado,cliente);
+        setPersonas(personas);
+        setFondo(fondo);
+
+    }
+
 
     // Getter & Setter : reglas de negocio
     public int getPersonas() {
@@ -49,7 +56,6 @@ public class Retrato extends ReservaFoto implements Resumible{
 
     // Métodos heredados
 
-
     @Override
     public String getTipo() {
         return "Retrato";
@@ -61,15 +67,25 @@ public class Retrato extends ReservaFoto implements Resumible{
     }
 
     @Override
+    public String obtenerDatos() {
+        return   "Tipo: " + getTipo() + ", "
+                + "Sesiones: " + getCantSesiones() + ", "
+                + "Personas: " + getPersonas() + ", "
+                + "Fondo" + capitalizar(fondo) + ", "
+                + "Estado:" + getEstado();
+    }
+
+    @Override
     public String obtenerResumen() {
-        return "Código : " + getCodigo() +"\n"
-                + "Tipo: " + getTipo()+"\n"
-                + "Cliente: " + getCliente().getNombre()+"\n"
-                + "Cantidad de personas: " + personas+"\n"
-                + "Fondo: " + fondo+"\n"
-                + "Sesiones: " + getCantSesiones()+"\n"
-                + "Estado: " + getEstado()+"\n"
-                + "Valor total: $" + calcularValor();
+        return   "Código: " + getCodigo() + ", "
+                + "Cliente: " + getCliente().getNombre() + ", "
+                + obtenerDatos() + ", "
+                + "Valor total:" + calcularValor();
+    }
+
+    // Deja en mayúscula la primera letra
+    private String capitalizar(String texto) {
+        return texto.substring(0,1).toUpperCase() + texto.substring(1);
     }
 
 }

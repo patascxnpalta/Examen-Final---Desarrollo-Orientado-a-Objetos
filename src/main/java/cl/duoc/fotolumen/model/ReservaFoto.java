@@ -1,72 +1,65 @@
 package cl.duoc.fotolumen.model;
 
-import cl.duoc.fotolumen.model.Cliente;
-
 public abstract class ReservaFoto {
 
     //atributos
     private int id;
-    private final String codigo;
-    private String descripcion;
+    private String codigo;
     private int cantSesiones;
     private String estado;
     private Cliente cliente;
 
     // Constructor
-
-    public int getId() {
-        return id;
-    }
-    public void setId(int id) {
-        if (id < 0) {
-            throw new IllegalArgumentException("El identificador no puede ser negativo.");
-        }
-        this.id = id;
-    }
-
-    public ReservaFoto(String codigo, String descripcion, int cantSesiones,
+    public ReservaFoto(String codigo, int cantSesiones,
                        String estado, Cliente cliente) {
-        this.codigo = validarCodigo(codigo);
-        setDescripcion (descripcion);
+        // Código no puede estar vacío mientras se registra
+        if (codigo != null && !codigo.trim().isEmpty()){
+            setCodigo(codigo);
+        }
+
         setCantSesiones (cantSesiones);
-        this.estado = "Pendiente";
+        setEstado (estado);
         setCliente (cliente);
     }
 
-    //Getter & Setter : reglas de negocio
-    public String validarCodigo(String codigo) {
-        if (codigo == null){
-            throw new IllegalArgumentException("ERROR: El código de la reserva no puede quedar vacío, es obligatorio.");
-        }
-        String limpio = codigo.trim();
-        if(!limpio.startsWith("FOT-") || limpio.length() !=8) {
-            throw new IllegalArgumentException("ERROR: El código de reserva debe de tener formato FOT-001"+
-                    "(DEBE INICIAR con FOT- acompañado de un número de 4 dígitos");
-        }
-        String numeros = limpio.substring(4);
-        for (int i = 0; i < numeros.length(); i++){
-            if(Character.isDigit(numeros.charAt(i))) {
-                throw new IllegalArgumentException("ERROR: El código de reserva debe de tener formato FOT-001"+
-                        "(FOT- DEBE de ir ACOMPAÑADO de un número de 4 dígitos");
-            }
-        }
-        return limpio;
+    // Crear reserva sin código inical (luego se genera al conectarse con la BD)
+    public ReservaFoto(int cantSesiones, String estado, Cliente cliente) {
+        this(null,cantSesiones, estado, cliente);
     }
+
+
+    //Getter & Setter : reglas de negocio
+    public int getId(){
+        return id;
+    }
+
+    public void setId(int id) {
+        if(id<0){
+            throw new IllegalArgumentException("ERROR: el ID no puede ser negativo.");
+        } this.id = id;
+    }
+
 
     public String getCodigo(){
         return codigo;
     }
 
-    public String getDescripcion() {
-        return descripcion;
+    public void setCodigo(String codigo) {
+        this.codigo = validarCodigo(codigo);
     }
 
-    public void setDescripcion(String descripcion) {
-        if(descripcion == null || descripcion.trim().isEmpty()) {
-            throw new IllegalArgumentException("ERROR: la descripción de la reserva no puede ser vacía, es obligatoria");
+    public String validarCodigo(String codigo) {
+        if (codigo == null){
+            throw new IllegalArgumentException("ERROR: El código de la reserva no puede quedar vacío, es obligatorio.");
         }
-        this.descripcion = descripcion.trim();
+        String limpio = codigo.trim();
+        if(!limpio.matches("FOT-\\d{4}")){
+            throw new IllegalArgumentException("ERROR: El código de reserva debe de tener formato FOT-001"+
+                    "(DEBE INICIAR con FOT- acompañado de un número de 4 dígitos");
+        }
+        return limpio;
     }
+
 
     public int getCantSesiones() {
         return cantSesiones;
@@ -85,21 +78,18 @@ public abstract class ReservaFoto {
 
     public void setEstado(String estado) {
         if (estado== null) {
-            throw new IllegalArgumentException("ERROR: El estado no puede ser vacío, es obligatorio");
+            throw new IllegalArgumentException("Error: El estado no puede ser vacío, es obligatorio");
         }
-        String limpio = estado.trim();
-        if (!limpio.equalsIgnoreCase("Pendiente")
-                && !limpio.equalsIgnoreCase("En proceso")
-                && !limpio.equalsIgnoreCase("Finalizada")) {
-            throw new IllegalArgumentException("ERROR: el estado debe ser Pendiente, En proceso o Finalizada.");
+        String limpio = estado.trim().toLowerCase();
+
+        switch (limpio) {
+            case "pendiente" -> this.estado = "Pendiente";
+            case "en proceso" -> this.estado = "En proceso";
+            case "finalizada" -> this.estado = "Finalizada";
+
+            default -> throw new IllegalArgumentException("Error: Estado no válido.");
         }
-        if (limpio.equalsIgnoreCase("Pendiente")){
-            this.estado="Pendiente";
-        }else if (limpio.equalsIgnoreCase("En proceso")) {
-            this.estado="En proceso";
-        } else {
-            this.estado="Finalizada";
-        }
+
     }
 
     public Cliente getCliente() {
@@ -113,17 +103,11 @@ public abstract class ReservaFoto {
         this.cliente = cliente;
     }
 
+    // Métodos abstractos
     public abstract String getTipo();
     public abstract double calcularValor();
+    public abstract String obtenerDatos();
 
-    @Override
-    public String toString() {
-        return "ReservaFoto{" +
-                "codigo='" + codigo + '\'' +
-                ", descripcion='" + descripcion + '\'' +
-                ", cantSesiones=" + cantSesiones +
-                ", estado='" + estado + '\'' +
-                ", cliente=" + cliente +
-                '}';
-    }
+
+
 }

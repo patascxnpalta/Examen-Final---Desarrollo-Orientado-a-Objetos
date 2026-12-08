@@ -21,10 +21,10 @@
             </Label>
             <TableView fx:id="tablaReservas" layoutX="347.0" layoutY="143.0" prefHeight="283.0" prefWidth="515.0" style="-fx-background-color: #ffffff; -fx-border-color: #3b6a81; -fx-border-width: 3px; -fx-background-radius: 12px; -fx-border-radius: 3px; -fx-background-insets: 0; -fx-border-insets: 0; -fx-table-cell-border-color: #3b6a81;" stylesheets="@estiloTablaReserva.css">
               <columns>
-                <TableColumn prefWidth="89.20001220703125" text="Solicitud" />
-                <TableColumn prefWidth="138.800048828125" text="Datos" />
-                  <TableColumn minWidth="0.0" prefWidth="86.0" text="Costo total" />
-                  <TableColumn prefWidth="192.0" text="Cliente" />
+                <TableColumn fx:id="colSolicitud" prefWidth="89.20001220703125" text="Solicitud" />
+                <TableColumn fx:id="colDatos" prefWidth="138.800048828125" text="Datos" />
+                  <TableColumn fx:id="colCostoTotal" minWidth="0.0" prefWidth="86.0" text="Costo total" />
+                  <TableColumn fx:id="colCliente" prefWidth="192.0" text="Cliente" />
               </columns>
             </TableView>
             <TextField fx:id="txtBuscarReserva" layoutX="347.0" layoutY="110.0" prefHeight="26.0" prefWidth="344.0" />
@@ -32,7 +32,7 @@
                <font>
                   <Font name="Times New Roman Bold" size="18.0" />
                </font></Label>
-            <ComboBox fx:id="cbxTipoReserva" layoutX="701.0" layoutY="110.0" prefWidth="150.0" style="-fx-cursor: hand;" />
+            <ComboBox fx:id="cbxCampoBusqueda" layoutX="701.0" layoutY="110.0" prefWidth="150.0" style="-fx-cursor: hand;" />
             <Pane layoutX="43.0" layoutY="42.0" prefHeight="283.0" prefWidth="284.0" style="-fx-background-color: #ffffff; -fx-border-width: 3px; -fx-border-color: #3b6a81; -fx-background-radius: 8; -fx-border-radius: 6;">
                <children>
                   <Label layoutX="10.0" layoutY="6.0" style="-fx-text-fill: #3b6a81;" text="Ingrese datos de la reserva:">
@@ -89,18 +89,23 @@
                   </Button>
                   <Pane layoutY="296.0" prefHeight="98.0" prefWidth="284.0" style="-fx-background-color: #ffffff; -fx-border-width: 3px; -fx-border-color: #3b6a81; -fx-background-radius: 8; -fx-border-radius: 6;">
                      <children>
-                        <Button fx:id="btnEliminarReserva" layoutX="7.0" layoutY="58.0" mnemonicParsing="false" prefHeight="26.0" prefWidth="126.0" style="-fx-text-fill: #3b6a81; -fx-cursor: hand;" text="Eliminiar Reserva">
+                        <Button fx:id="btnEliminarReserva" layoutX="152.0" layoutY="23.0" mnemonicParsing="false" prefHeight="26.0" prefWidth="126.0" style="-fx-text-fill: #3b6a81; -fx-cursor: hand;" text="Eliminar Reserva">
                            <font>
                               <Font name="Times New Roman Bold Italic" size="14.0" />
                            </font>
                         </Button>
-                        <Label layoutX="71.0" layoutY="2.0" prefHeight="25.0" prefWidth="143.0" style="-fx-text-fill: #3b6a81;" text="Código de la reserva:" wrapText="true">
+                        <Label layoutX="9.0" layoutY="2.0" prefHeight="25.0" prefWidth="143.0" style="-fx-text-fill: #3b6a81;" text="Código de la reserva:" wrapText="true">
                            <font>
                               <Font name="Times New Roman Bold Italic" size="14.0" />
                            </font>
                         </Label>
-                        <TextField fx:id="txtCodigoReserva" layoutX="80.0" layoutY="27.0" prefHeight="26.0" prefWidth="125.0" />
-                        <Button fx:id="btnEditarReserva" layoutX="162.0" layoutY="58.0" mnemonicParsing="false" prefHeight="26.0" prefWidth="106.0" style="-fx-text-fill: #3b6a81; -fx-cursor: hand;" text="Editar Reserva">
+                        <TextField fx:id="txtCodigoReserva" layoutX="9.0" layoutY="36.0" prefHeight="26.0" prefWidth="125.0" />
+                        <Button fx:id="btnEditarReserva" layoutX="162.0" layoutY="62.0" mnemonicParsing="false" prefHeight="26.0" prefWidth="106.0" style="-fx-text-fill: #3b6a81; -fx-cursor: hand;" text="Editar Reserva">
+                           <font>
+                              <Font name="Times New Roman Bold Italic" size="14.0" />
+                           </font>
+                        </Button>
+                        <Button fx:id="btnCancelarEdicion" layoutX="29.0" layoutY="69.0" mnemonicParsing="false" prefHeight="16.0" prefWidth="77.0" style="-fx-text-fill: #3b6a81; -fx-cursor: hand;" text="Cancelar">
                            <font>
                               <Font name="Times New Roman Bold Italic" size="14.0" />
                            </font>
@@ -108,7 +113,7 @@
                      </children>
                   </Pane>
                </children></Pane>
-            <Label layoutX="43.0" layoutY="437.0" prefHeight="26.0" prefWidth="811.0" style="-fx-text-fill: #3b6a81;" text="Ingrese los datos pedidos según tipo de reserva." wrapText="true">
+            <Label fx:id="lblMensajeError" layoutX="43.0" layoutY="437.0" prefHeight="26.0" prefWidth="811.0" style="-fx-text-fill: #3b6a81;" text="Ingrese los datos pedidos según tipo de reserva." wrapText="true">
                <font>
                   <Font name="Times New Roman Bold Italic" size="14.0" />
                </font>

@@ -1,7 +1,5 @@
 package cl.duoc.fotolumen.model;
-import cl.duoc.fotolumen.model.Resumible;
-import cl.duoc.fotolumen.model.ReservaFoto;
-import cl.duoc.fotolumen.model.Cliente;
+
 
 public class Producto extends ReservaFoto implements Resumible{
 
@@ -11,9 +9,17 @@ public class Producto extends ReservaFoto implements Resumible{
 
     // Constructor
 
-    public Producto(String codigo, String descripcion, int cantSesiones, String estado,
+    public Producto(String codigo, int cantSesiones, String estado,
                     Cliente cliente, String escala, String edicion) {
-        super(codigo, descripcion, cantSesiones, estado, cliente);
+        super(codigo, cantSesiones, estado, cliente);
+        setEscala(escala);
+        setEdicion(edicion);
+    }
+    // Para reservas nuevas sin código
+    public Producto (int cantSesiones, String estado, Cliente cliente,
+                     String escala, String edicion) {
+        super (cantSesiones, estado,cliente);
+
         setEscala(escala);
         setEdicion(edicion);
     }
@@ -31,7 +37,7 @@ public class Producto extends ReservaFoto implements Resumible{
         if(!normalizada.equals("pequeña") && !normalizada.equals("grande")) {
             throw new IllegalArgumentException("ERROR: Tipo de escala no válida, debe ser pequeña o grande");
         }
-        this.escala = escala;
+        this.escala = normalizada;
     }
 
     public String getEdicion() {
@@ -45,7 +51,7 @@ public class Producto extends ReservaFoto implements Resumible{
         if(!normalizada.equals("básica") && !normalizada.equals("avanzada")) {
             throw new IllegalArgumentException("ERROR: Tipo de edición no válida, debe ser básica o avanzada");
         }
-        this.edicion = edicion;
+        this.edicion = normalizada;
     }
 
     private int obtenerTarifaEscala(){
@@ -70,16 +76,27 @@ public class Producto extends ReservaFoto implements Resumible{
     }
 
     @Override
-    public String obtenerResumen() {
-        return "Código: " + getCodigo() +"\n"
-                + "Tipo: " + getTipo()+"\n"
-                + "Cliente: " + getCliente().getNombre()+"\n"
-                + "Escala: " + escala+"\n"
-                + "Edición: " + edicion+"\n"
-                + "Sesiones: " + getCantSesiones()+"\n"
-                + "Estado: " + getEstado()+"\n"
-                + "Valor total: $" + calcularValor();
+    public String obtenerDatos() {
+        return   "Tipo: " + getTipo() + ", "
+                + "Sesiones: " + getCantSesiones() + ", "
+                + "Escala: " + capitalizar(escala) + ", "
+                + "Edición" + capitalizar(edicion) + ", "
+                + "Estado:" + getEstado();
     }
+
+    @Override
+    public String obtenerResumen() {
+        return   "Código: " + getCodigo() + ", "
+                + "Cliente: " + getCliente().getNombre() + ", "
+                + obtenerDatos() + ", "
+                + "Valor total:" + calcularValor();
+    }
+
+    // Deja en mayúscula la primera letra
+    private String capitalizar(String texto) {
+        return texto.substring(0,1).toUpperCase() + texto.substring(1);
+    }
+
 
 
 

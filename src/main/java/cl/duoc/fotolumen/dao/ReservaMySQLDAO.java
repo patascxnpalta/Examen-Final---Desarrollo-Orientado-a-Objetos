@@ -4,67 +4,71 @@ import cl.duoc.fotolumen.conexion.ConexionBD;
 import cl.duoc.fotolumen.model.Cliente;
 import cl.duoc.fotolumen.model.Producto;
 import cl.duoc.fotolumen.model.ReservaFoto;
-import cl.duoc.fotolumen.dao.ReservaDAO;
-import cl.duoc.fotolumen.dao.PersistenciaException;
 import cl.duoc.fotolumen.model.Retrato;
+
 
 import java.sql.*;
 import java.util.List;
 import java.util.ArrayList;
+import java.util.UUID;
 
 // Se implementa ReservaDao para base de datos
 public class ReservaMySQLDAO implements ReservaDAO {
-    private static final int ID_TIPO_PRODUCTO = 1;
-    private static final int ID_TIPO_RETRATO = 2;
 
+    // Consulta para recuperar reservas y sus clientes asociados
     private static final String SQL_SELECT_BASE =
-            "SELECT r.id, r.codigo, r.descripcion, r.cant_sesiones, r.estado, r.id_tipo, "
-                    + "r.personas, r.fondo, r.escala, r.edicion, "
+            "SELECT r.id_reserva, r.codigo, r.tipo_reserva, r.cantidad_sesiones, r.estado, r.cantidad_personas, "
+                    + "r.fondo, r.escala, r.edicion, "
                     + "c.codigo AS cliente_codigo, c.nombre AS cliente_nombre, c.correo AS cliente_correo "
-                    + "FROM reserva r "
-                    + "INNER JOIN cliente c ON r.id_cliente = c.id ";
+                    + "FROM reserva_foto r "
+                    + "INNER JOIN cliente c ON r.id_cliente = c.id_cliente ";
 
 
+    // Obtener todas las reservas
     private static final String SQL_SELECT_TODO =
-            SQL_SELECT_BASE + "ORDER BY r.id";
+            SQL_SELECT_BASE + "ORDER BY r.id_reserva";
 
+    // obtener reserva por su código
     private static final String SQL_SELECT_POR_CODIGO =
             SQL_SELECT_BASE + "WHERE r.codigo = ?";
 
+    // Insertar reserva
     private static final String SQL_INSERT =
-            "INSERT INTO reserva (codigo, descripcion, cant_sesiones, estado, id_cliente, id_tipo, "
-                    + "personas, fondo, escala, edicion) "
-                    + "VALUES (?, ?, ?, ?, (SELECT id FROM cliente WHERE codigo = ?), ?, ?, ?, ?, ?)";
+            "INSERT INTO reserva_foto (codigo, id_cliente, tipo_reserva, cantidad_sesiones, estado, cantidad_personas, "
+                    + "fondo, escala, edicion) "
+                    + "VALUES (?, (SELECT id_cliente FROM cliente WHERE codigo = ?), ?, ?, ?, ?, ?, ?, ?)";
 
+    // Actualizar reserva
     private static final String SQL_UPDATE =
-            "UPDATE reserva SET descripcion = ?, cant_sesiones = ?, estado = ?, "
-                    + "id_cliente = (SELECT id FROM cliente WHERE codigo = ?), "
-                    + "personas = ?, fondo = ?, escala = ?, edicion = ? "
+            "UPDATE reserva_foto SET id_cliente = (SELECT id_cliente FROM cliente WHERE codigo = ?), "
+                    +"tipo_reserva = ?, cantidad_sesiones= ?, estado = ?,"
+                    + "cantidad_personas = ?, fondo = ?, escala = ?, edicion = ? "
                     + "WHERE codigo = ?";
 
+    // Eliminar reserva
     private static final String SQL_DELETE =
-            "DELETE FROM reserva WHERE id = ?";
+            "DELETE FROM reserva_foto WHERE codigo = ?";
 
     // Consulta todas las reservas de la Base de Datos,
     // convirtiéndolas en objetos (de los subtipos
     // 'Retrato' o 'Producto')
     @Override
     public List<ReservaFoto> obtenerTodos() throws PersistenciaException {
-        List<ReservaFoto> lista = new ArrayList<>();
+        List<ReservaFoto> reservas = new ArrayList<>();
 
         try (Connection con = ConexionBD.getConnection();
              PreparedStatement ps = con.prepareStatement(SQL_SELECT_TODO);
              ResultSet rs = ps.executeQuery()) {
 
             while (rs.next()) {
-                lista.add(crearReserva(rs));
+                reservas.add(crearReserva(rs));
             }
 
         } catch (SQLException e) {
             throw new PersistenciaException("Error al obtener todas las reservas", e);
         }
 
-        return lista;
+        return reservas;
     }
     // Consulta entre las reservas de la Base de Datos
     // Busca por codigo
@@ -90,31 +94,52 @@ public class ReservaMySQLDAO implements ReservaDAO {
     // Inserta nueva reserva 'Retrato' o 'Producto'
     @Override
     public void inserta(ReservaFoto reservaFoto) throws PersistenciaException {
+        // código temporal para insertar antes de conocer el ID
+        String codigoTemporal = UUID.randomUUID().toString().substring(0,8);
+
         try (Connection con = ConexionBD.getConnection();
              PreparedStatement ps = con.prepareStatement(SQL_INSERT, Statement.RETURN_GENERATED_KEYS)) {
 
-            ps.setString(1, reservaFoto.getCodigo());
-            ps.setString(2, reservaFoto.getDescripcion());
-            ps.setInt(3, reservaFoto.getCantSesiones());
-            ps.setString(4, reservaFoto.getEstado());
-            ps.setString(5, reservaFoto.getCliente().getCodigo());
-            ps.setInt(6, obtenerIdTipo(reservaFoto));
-            asignarCamposEspecificos(ps, reservaFoto, 7);
+            // código temporal
+            ps.setString(1, codigoTemporal);
+            // código cliente
+            ps.setString(2, reservaFoto.getCliente().getCodigo());
+            // datos generales
+            ps.setString(3, reservaFoto.getTipo());
+            ps.setInt(4, reservaFoto.getCantSesiones());
+            ps.setString(5, reservaFoto.getEstado());
+
+            // Atributos específicos de cada subtipo
+            asignarCamposEspecificos(ps, reservaFoto, 6);
 
             ps.executeUpdate();
 
             // Recupera el id autogenerado y se lo asigna al objeto
             try (ResultSet keys = ps.getGeneratedKeys()) {
                 if (keys.next()) {
-                    reservaFoto.setId(keys.getInt(1));
+                    int idGenerado = keys.getInt(1);
+                    // Generar código definitivo
+                    String codigoFinal = String.format("FOT-%04d", idGenerado);
+                    //Actualizar código en la BD
+                    String sqlCodigo = "UPDATE reserva_foto SET codigo = ? WHERE id_reserva = ?";
+
+                    try (PreparedStatement psCodigo = con.prepareStatement(sqlCodigo)) {
+                        psCodigo.setString(1, codigoFinal);
+                        psCodigo.setInt(2, idGenerado);
+                        psCodigo.executeUpdate();
+                    }
+                    // Asignar ID y código definitivo al objeto
+                    reservaFoto.setId(idGenerado);
+                    reservaFoto.setCodigo(codigoFinal);
+
+                }else {
+                    throw new PersistenciaException("ERROR: no se pudo recuperar el ID generado.");
                 }
             }
 
         } catch (SQLIntegrityConstraintViolationException e) {
             // código repetido o cliente inexistente (id_cliente NULL / FK)
-            throw new PersistenciaException(
-                    "No se pudo guardar la reserva " + reservaFoto.getCodigo()
-                            + ": el código ya existe o el cliente no está registrado", e);
+            throw new PersistenciaException("ERROR: no se pudo guardar la reserva, verifique que el cliente exista.", e);
         } catch (SQLException e) {
             throw new PersistenciaException("Error al insertar la reserva", e);
         }
@@ -128,11 +153,15 @@ public class ReservaMySQLDAO implements ReservaDAO {
         try (Connection con = ConexionBD.getConnection();
              PreparedStatement ps = con.prepareStatement(SQL_UPDATE)) {
 
-            ps.setString(1, reservaFoto.getDescripcion());
-            ps.setInt(2, reservaFoto.getCantSesiones());
-            ps.setString(3, reservaFoto.getEstado());
-            ps.setString(4, reservaFoto.getCliente().getCodigo());
-            asignarCamposEspecificos(ps, reservaFoto, 5);   // usa los parámetros 5 al 8
+            // Cliente relacionado
+            ps.setString(1, reservaFoto.getCliente().getCodigo());
+            // Datos generales
+            ps.setString(2, reservaFoto.getTipo());
+            ps.setInt(3, reservaFoto.getCantSesiones());
+            ps.setString(4, reservaFoto.getEstado());   // usa los parámetros 5 al 8
+            // Atributos específicos
+            asignarCamposEspecificos(ps,reservaFoto, 5);
+            // Identificar reserva a actualizar
             ps.setString(9, reservaFoto.getCodigo());
 
             if (ps.executeUpdate() == 0) {
@@ -143,8 +172,10 @@ public class ReservaMySQLDAO implements ReservaDAO {
         } catch (SQLIntegrityConstraintViolationException e) {
             throw new PersistenciaException(
                     "No se pudo actualizar la reserva: el cliente no está registrado", e);
+        } catch (PersistenciaException e) {
+            throw new PersistenciaException("Error al actualizar la reserva, verifique que el cliente exista", e);
         } catch (SQLException e) {
-            throw new PersistenciaException("Error al actualizar la reserva", e);
+            throw new PersistenciaException("Erro al actualizar la reserva.", e);
         }
     }
 
@@ -152,7 +183,7 @@ public class ReservaMySQLDAO implements ReservaDAO {
     @Override
     public void eliminar(String codigo) throws PersistenciaException {
 
-        String query = "DELETE FROM reserva WHERE codigo = ?";
+        String query = "DELETE FROM reserva_foto WHERE codigo = ?";
 
         try (Connection conexion = ConexionBD.getConnection();
              PreparedStatement del = conexion.prepareStatement(query)) {
@@ -170,49 +201,46 @@ public class ReservaMySQLDAO implements ReservaDAO {
     }
 
     private ReservaFoto crearReserva(ResultSet rs) throws SQLException {
+        // Recuperar datos de cliente
         Cliente cliente = new Cliente(
                 rs.getString("cliente_codigo"),
                 rs.getString("cliente_nombre"),
                 rs.getString("cliente_correo"));
 
-        int idTipo = rs.getInt("id_tipo");
-        ReservaFoto reserva;
-        if (idTipo == ID_TIPO_RETRATO) {
-            reserva = new Retrato(
-                    rs.getString("codigo"),
-                    rs.getString("descripcion"),
-                    rs.getInt("cant_sesiones"),
-                    rs.getString("estado"),
-                    cliente,
-                    rs.getInt("personas"),
-                    rs.getString("fondo"));
-        } else if (idTipo == ID_TIPO_PRODUCTO) {
-            reserva = new Producto(
-                    rs.getString("codigo"),
-                    rs.getString("descripcion"),
-                    rs.getInt("cant_sesiones"),
-                    rs.getString("estado"),
-                    cliente,
-                    rs.getString("escala"),
-                    rs.getString("edicion"));
-        } else {
-            throw new SQLException("Tipo de reserva desconocido: " + idTipo);
-        }
+        int id = rs.getInt("id_reserva");
+        String codigo = rs.getString("codigo");
+        String tipo = rs.getString("tipo_reserva");
+        int sesiones = rs.getInt("cantidad_sesiones");
+        String estado = rs.getString("estado");
 
-        reserva.setId(rs.getInt("id"));
-        reserva.setEstado(rs.getString("estado"));   // el constructor siempre deja "Pendiente"
-        return reserva;
+        ReservaFoto reservaFoto;
+        // Creación objeto según subtipo
+        if (tipo.equals("Retrato")) {
+            int personas = rs.getInt("cantidad_personas");
+            String fondo = rs.getString("fondo");
+            reservaFoto = new Retrato(codigo,sesiones, estado, cliente, personas, fondo);
+
+        } else if (tipo.equals("Producto")) {
+            String escala = rs.getString("escala");
+            String edicion = rs.getString("edicion");
+            reservaFoto = new Producto(codigo,sesiones,estado,cliente,escala,edicion);
+        }else {
+            throw new SQLException("Tipo de reserva desconocido: "+ tipo);
+        }
+        reservaFoto.setId(id);
+        return reservaFoto;
+
     }
 
-    private void asignarCamposEspecificos(PreparedStatement ps, ReservaFoto reserva, int inicio)
+    private void asignarCamposEspecificos(PreparedStatement ps, ReservaFoto reservaFoto, int inicio)
             throws SQLException {
 
-        if (reserva instanceof Retrato retrato) {
+        if (reservaFoto instanceof Retrato retrato) {
             ps.setInt(inicio, retrato.getPersonas());
             ps.setString(inicio + 1, retrato.getFondo());
             ps.setNull(inicio + 2, Types.VARCHAR);
             ps.setNull(inicio + 3, Types.VARCHAR);
-        } else if (reserva instanceof Producto producto) {
+        } else if (reservaFoto instanceof Producto producto) {
             ps.setNull(inicio, Types.INTEGER);
             ps.setNull(inicio + 1, Types.VARCHAR);
             ps.setString(inicio + 2, producto.getEscala());
@@ -222,11 +250,5 @@ public class ReservaMySQLDAO implements ReservaDAO {
         }
     }
 
-    private int obtenerIdTipo(ReservaFoto reserva) {
-        if (reserva instanceof Retrato) {
-            return ID_TIPO_RETRATO;
-        }
-        return ID_TIPO_PRODUCTO;
-    }
 
 }

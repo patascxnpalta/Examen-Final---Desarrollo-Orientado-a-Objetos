@@ -4,3 +4,4 @@ public interface Resumible {
     //métodos de la interfase
     String obtenerResumen();
 }
+
