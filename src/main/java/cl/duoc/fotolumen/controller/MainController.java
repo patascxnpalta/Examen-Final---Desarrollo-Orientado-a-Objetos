@@ -1,7 +1,6 @@
 package cl.duoc.fotolumen.controller;
 
 
-import cl.duoc.fotolumen.dao.ReservaDAO;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -14,8 +13,6 @@ import java.io.IOException;
 import java.util.Locale;
 
 public class MainController {
-    private final ReservaDAO dao = new
-            cl.duoc.fotolumen.dao.ReservaMySQLDAO();
 
     private static final Locale LOCALE_CL = Locale.forLanguageTag("es-CL");
 
