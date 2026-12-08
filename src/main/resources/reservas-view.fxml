@@ -87,31 +87,6 @@
                         <Font name="Times New Roman Bold Italic" size="14.0" />
                      </font>
                   </Button>
-                  <Pane layoutY="296.0" prefHeight="98.0" prefWidth="284.0" style="-fx-background-color: #ffffff; -fx-border-width: 3px; -fx-border-color: #3b6a81; -fx-background-radius: 8; -fx-border-radius: 6;">
-                     <children>
-                        <Button fx:id="btnEliminarReserva" layoutX="152.0" layoutY="23.0" mnemonicParsing="false" prefHeight="26.0" prefWidth="126.0" style="-fx-text-fill: #3b6a81; -fx-cursor: hand;" text="Eliminar Reserva">
-                           <font>
-                              <Font name="Times New Roman Bold Italic" size="14.0" />
-                           </font>
-                        </Button>
-                        <Label layoutX="9.0" layoutY="2.0" prefHeight="25.0" prefWidth="143.0" style="-fx-text-fill: #3b6a81;" text="Código de la reserva:" wrapText="true">
-                           <font>
-                              <Font name="Times New Roman Bold Italic" size="14.0" />
-                           </font>
-                        </Label>
-                        <TextField fx:id="txtCodigoReserva" layoutX="9.0" layoutY="36.0" prefHeight="26.0" prefWidth="125.0" />
-                        <Button fx:id="btnEditarReserva" layoutX="162.0" layoutY="62.0" mnemonicParsing="false" prefHeight="26.0" prefWidth="106.0" style="-fx-text-fill: #3b6a81; -fx-cursor: hand;" text="Editar Reserva">
-                           <font>
-                              <Font name="Times New Roman Bold Italic" size="14.0" />
-                           </font>
-                        </Button>
-                        <Button fx:id="btnCancelarEdicion" layoutX="29.0" layoutY="69.0" mnemonicParsing="false" prefHeight="16.0" prefWidth="77.0" style="-fx-text-fill: #3b6a81; -fx-cursor: hand;" text="Cancelar">
-                           <font>
-                              <Font name="Times New Roman Bold Italic" size="14.0" />
-                           </font>
-                        </Button>
-                     </children>
-                  </Pane>
                </children></Pane>
             <Label fx:id="lblMensajeError" layoutX="43.0" layoutY="437.0" prefHeight="26.0" prefWidth="811.0" style="-fx-text-fill: #3b6a81;" text="Ingrese los datos pedidos según tipo de reserva." wrapText="true">
                <font>
@@ -134,6 +109,31 @@
                      </font></Button>
                </children>
             </HBox>
+            <Button fx:id="btnEditarReserva" layoutX="42.0" layoutY="344.0" mnemonicParsing="false" prefHeight="26.0" prefWidth="106.0" style="-fx-text-fill: #3b6a81; -fx-cursor: hand;" text="Editar Reserva">
+               <font>
+                  <Font name="Times New Roman Bold Italic" size="14.0" />
+               </font>
+            </Button>
+            <Button fx:id="btnEliminarReserva" layoutX="43.0" layoutY="387.0" mnemonicParsing="false" prefHeight="26.0" prefWidth="125.0" style="-fx-text-fill: #3b6a81; -fx-cursor: hand;" text="Eliminar Reserva">
+               <font>
+                  <Font name="Times New Roman Bold Italic" size="14.0" />
+               </font>
+            </Button>
+            <Pane layoutX="176.0" layoutY="338.0" prefHeight="98.0" prefWidth="150.0" style="-fx-background-color: #ffffff; -fx-border-width: 3px; -fx-border-color: #3b6a81; -fx-background-radius: 8; -fx-border-radius: 6;">
+               <children>
+                  <Label layoutX="9.0" layoutY="2.0" prefHeight="25.0" prefWidth="143.0" style="-fx-text-fill: #3b6a81;" text="Código de la reserva:" wrapText="true">
+                     <font>
+                        <Font name="Times New Roman Bold Italic" size="14.0" />
+                     </font>
+                  </Label>
+                  <TextField fx:id="txtCodigoReserva" layoutX="9.0" layoutY="36.0" prefHeight="26.0" prefWidth="125.0" />
+                  <Button fx:id="btnCancelarEdicion" layoutX="33.0" layoutY="69.0" mnemonicParsing="false" prefHeight="16.0" prefWidth="77.0" style="-fx-text-fill: #3b6a81; -fx-cursor: hand;" text="Cancelar">
+                     <font>
+                        <Font name="Times New Roman Bold Italic" size="14.0" />
+                     </font>
+                  </Button>
+               </children>
+            </Pane>
          </children>
       </AnchorPane>
    </children>
