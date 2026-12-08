@@ -1,49 +1,63 @@
 package cl.duoc.fotolumen.controller;
 
-import cl.duoc.fotolumen.model.ReservaFoto;
-import cl.duoc.fotolumen.dao.ReservaDAO;
-import cl.duoc.fotolumen.dao.ReservaMySQLDAO;
-import cl.duoc.fotolumen.model.Cliente;
-import cl.duoc.fotolumen.model.Retrato;
-import cl.duoc.fotolumen.model.Producto;
-
 import cl.duoc.fotolumen.dao.ClienteDao;
 import cl.duoc.fotolumen.dao.ClienteMySQLDAO;
 import cl.duoc.fotolumen.dao.PersistenciaException;
+import cl.duoc.fotolumen.dao.ReservaDAO;
+import cl.duoc.fotolumen.dao.ReservaMySQLDAO;
+import cl.duoc.fotolumen.model.Cliente;
+import cl.duoc.fotolumen.model.Producto;
+import cl.duoc.fotolumen.model.ReservaFoto;
+import cl.duoc.fotolumen.model.Retrato;
 
-import javafx.scene.control.Alert;
+import javafx.beans.property.SimpleDoubleProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.collections.transformation.FilteredList;
+import javafx.collections.transformation.SortedList;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.Node;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
+import javafx.scene.control.TableCell;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
+import javafx.scene.control.TextField;
+import javafx.scene.control.Tooltip;
 import javafx.scene.layout.HBox;
 import javafx.stage.Stage;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.TableView;
-import javafx.scene.control.TableColumn;
-import javafx.scene.control.TextField;
-import javafx.scene.control.Label;
-import javafx.collections.ObservableList;
 
-import javafx.scene.control.Button;
 import java.io.IOException;
+import java.text.NumberFormat;
+import java.util.Locale;
 
 
 public class ReservasController {
 
+    // Colores de los mensajes
+    private static final String COLOR_ERROR = "#B83232";
+    private static final String COLOR_EXITO = "#287A46";
+    private static final String COLOR_INFO = "#3b6a81";
+
+    // Formato de moneda chilena para la columna "Costo total"
+    private static final Locale LOCALE_CL = Locale.forLanguageTag("es-CL");
+    private static final NumberFormat FORMATO_MONEDA = NumberFormat.getCurrencyInstance(LOCALE_CL);
+
+    // Opciones del filtro de búsqueda
+    private static final String CAMPO_TODOS = "Todos";
+    private static final String CAMPO_CODIGO = "Código";
+    private static final String CAMPO_CODIGO_CLIENTE = "Código cliente";
+    private static final String CAMPO_NOMBRE_CLIENTE = "Nombre cliente";
+    private static final String CAMPO_TIPO = "Tipo";
+    private static final String CAMPO_ESTADO = "Estado";
+
     // Importar elementos de la ventana reservas-view.fxml
-    @FXML
-    private Button bntMenuPrincipal;
-
-    @FXML
-    private Button bntClientes;
-
-    @FXML
-    private Button bntReservas;
-
     @FXML
     private HBox barraNavegacion;
 
@@ -57,7 +71,7 @@ public class ReservasController {
     private TableColumn<ReservaFoto, String> colDatos;
 
     @FXML
-    private TableColumn<ReservaFoto, String> colCostoTotal;
+    private TableColumn<ReservaFoto, Number> colCostoTotal;
 
     @FXML
     private TableColumn<ReservaFoto, String> colCliente;
@@ -81,6 +95,9 @@ public class ReservasController {
     private ComboBox<String> cbxEdicion;
 
     @FXML
+    private ComboBox<String> cbxEstado;
+
+    @FXML
     private TextField txtCantSesiones;
 
     @FXML
@@ -95,11 +112,32 @@ public class ReservasController {
     @FXML
     private Label lblMensajeError;
 
+    @FXML
+    private Button btnIngresarReserva;
+
+    @FXML
+    private Button btnEditarReserva;
+
+    @FXML
+    private Button btnEliminarReserva;
+
+    @FXML
+    private Button btnCancelarEdicion;
 
 
+    // Colecciones (observable) y acceso a datos (DAO)
+    private final ObservableList<ReservaFoto> listaReservas = FXCollections.observableArrayList();
+    private FilteredList<ReservaFoto> reservasFiltradas;
+    private final ReservaDAO dao = new ReservaMySQLDAO();
+    private final ClienteDao clienteDao = new ClienteMySQLDAO();
 
-    // Métodos de la ventana reservas-view.fxml
-    private void cambiarVentana (String archivoFXML, String titulo)
+    // Control de la edición en dos pasos (editar -> confirmar)
+    private boolean edicionPendiente = false;
+    private String codigoEnEdicion = null;
+
+
+    // Navegación entre ventanas
+    private void cambiarVentana(String archivoFXML, String titulo)
             throws IOException {
 
         FXMLLoader loader = new FXMLLoader(getClass().getResource(archivoFXML));
@@ -110,9 +148,8 @@ public class ReservasController {
         stage.setTitle(titulo);
     }
 
-
     @FXML
-    private void irMenuPrincipal()throws IOException {
+    private void irMenuPrincipal() throws IOException {
         cambiarVentana("/main-view.fxml", "FotoLumen - Inicio");
     }
 
@@ -123,168 +160,446 @@ public class ReservasController {
 
     @FXML
     private void irReservas() {
-
+        // Ya se está en la ventana de reservas
     }
 
-    /* Método para validad datos de la reserva: solicitud/código,
-        datos (atributos comunes: cant. sesiones, cant. sesiones.
-        atributos comunes:  cant personas y tipo de fondo o
-        tipo de escala y de edición)
-     */
-
-
-    // Importar colecciones (observable y DAO)
-    private ObservableList<ReservaFoto> listaReservas = FXCollections.observableArrayList();
-    private ReservaDAO dao = new ReservaMySQLDAO();
-    private ClienteDao clienteDao = new ClienteMySQLDAO();
-
+    // Inicialización (se ejecuta automáticamente al cargar el FXML)
     @FXML
     private void initialize() {
-        cbxCampoBusqueda.getItems().addAll("Código","Nombre");
-        cbxTipoReserva.getItems().addAll("Retrato","Producto");
-        cbxFondo.getItems().addAll("Simple","Especial");
-        cbxEscala.getItems().addAll("Pequeña","Grande");
-        cbxEdicion.getItems().addAll("Básica","Avanzada");
+        cbxCampoBusqueda.getItems().setAll(CAMPO_TODOS, CAMPO_CODIGO, CAMPO_CODIGO_CLIENTE,
+                CAMPO_NOMBRE_CLIENTE, CAMPO_TIPO, CAMPO_ESTADO);
+        cbxCampoBusqueda.getSelectionModel().selectFirst();
+
+        cbxTipoReserva.getItems().setAll("Retrato", "Producto");
+        cbxFondo.getItems().setAll("Simple", "Especial");
+        cbxEscala.getItems().setAll("Pequeña", "Grande");
+        cbxEdicion.getItems().setAll("Básica", "Avanzada");
+        cbxEstado.getItems().setAll("Pendiente", "En proceso", "Finalizada");
+
         configurarTabla();
+        configurarBuscador();
 
         cbxTipoReserva.setOnAction(event -> configurarCamposPorTipo());
         configurarCamposPorTipo();
 
+        // Al seleccionar una fila, sus datos se cargan en el formulario para editar o eliminar
+        tablaReservas.getSelectionModel().selectedItemProperty().addListener((observable, anterior, reserva) -> {
+            if (reserva != null && !edicionPendiente) {
+                cargarFormulario(reserva);
+            }
+        });
+
+        // Mostrar las solicitudes guardadas en la BD
+        cargarReservas();
     }
 
+    // Define qué muestra cada columna de la tabla
     private void configurarTabla() {
 
         colSolicitud.setCellValueFactory(cell ->
-                new SimpleStringProperty(cell.getValue().getCodigo()
-                ));
+                new SimpleStringProperty(cell.getValue().getCodigo()));
 
         colDatos.setCellValueFactory(cell ->
-                new SimpleStringProperty(cell.getValue().obtenerDatos()
-                ));
+                new SimpleStringProperty(cell.getValue().obtenerDatos()));
 
+        // Se guarda el valor numérico (para que ordene bien) y se muestra con formato de moneda
         colCostoTotal.setCellValueFactory(cell ->
-                new SimpleStringProperty( "$" + cell.getValue().calcularValor()
-                ));
+                new SimpleDoubleProperty(cell.getValue().calcularValor()));
+        colCostoTotal.setCellFactory(columna -> new TableCell<>() {
+            @Override
+            protected void updateItem(Number valor, boolean vacio) {
+                super.updateItem(valor, vacio);
+                setText(vacio || valor == null ? null : FORMATO_MONEDA.format(valor.doubleValue()));
+            }
+        });
 
         colCliente.setCellValueFactory(cell ->
-                new SimpleStringProperty( cell.getValue().getCliente().getCodigo()
-                ));
+                new SimpleStringProperty(cell.getValue().getCliente().getCodigo()
+                        + " - " + cell.getValue().getCliente().getNombre()));
 
-        tablaReservas.setItems(listaReservas);
+        // Las columnas con texto largo muestran el contenido completo en un tooltip
+        agregarTooltip(colDatos);
+        agregarTooltip(colCliente);
+
+        tablaReservas.setPlaceholder(new Label("No hay solicitudes para mostrar."));
     }
 
-    private void configurarCamposPorTipo(){
+    // Muestra el texto completo de la celda al pasar el mouse
+    private void agregarTooltip(TableColumn<ReservaFoto, String> columna) {
+        columna.setCellFactory(col -> new TableCell<>() {
+            @Override
+            protected void updateItem(String texto, boolean vacio) {
+                super.updateItem(texto, vacio);
+                setText(vacio ? null : texto);
+                setTooltip(vacio || texto == null ? null : new Tooltip(texto));
+            }
+        });
+    }
+
+    // Lista original -> lista filtrada (buscador) -> lista ordenada (clic en encabezados) -> tabla
+    private void configurarBuscador() {
+        reservasFiltradas = new FilteredList<>(listaReservas, reserva -> true);
+
+        SortedList<ReservaFoto> reservasOrdenadas = new SortedList<>(reservasFiltradas);
+        reservasOrdenadas.comparatorProperty().bind(tablaReservas.comparatorProperty());
+        tablaReservas.setItems(reservasOrdenadas);
+
+        // Filtrar cada vez que cambia el texto o el campo seleccionado
+        txtBuscarReserva.textProperty().addListener((observable, anterior, nuevo) -> filtrarReservas());
+        cbxCampoBusqueda.valueProperty().addListener((observable, anterior, nuevo) -> filtrarReservas());
+    }
+
+    private void filtrarReservas() {
+        String texto = txtBuscarReserva.getText() == null
+                ? "" : txtBuscarReserva.getText().trim().toLowerCase(LOCALE_CL);
+        String campo = cbxCampoBusqueda.getValue();
+
+        reservasFiltradas.setPredicate(reserva -> {
+            // Buscador vacío: se muestran todas
+            if (texto.isEmpty()) {
+                return true;
+            }
+            // "Todos": se busca en todos los campos a la vez
+            if (campo == null || CAMPO_TODOS.equals(campo)) {
+                return coincide(reserva.getCodigo(), texto)
+                        || coincide(reserva.getCliente().getCodigo(), texto)
+                        || coincide(reserva.getCliente().getNombre(), texto)
+                        || coincide(reserva.getTipo(), texto)
+                        || coincide(reserva.getEstado(), texto);
+            }
+            // Buscar solo en el campo seleccionado
+            return switch (campo) {
+                case CAMPO_CODIGO -> coincide(reserva.getCodigo(), texto);
+                case CAMPO_CODIGO_CLIENTE -> coincide(reserva.getCliente().getCodigo(), texto);
+                case CAMPO_NOMBRE_CLIENTE -> coincide(reserva.getCliente().getNombre(), texto);
+                case CAMPO_TIPO -> coincide(reserva.getTipo(), texto);
+                case CAMPO_ESTADO -> coincide(reserva.getEstado(), texto);
+                default -> false;
+            };
+        });
+    }
+
+    // true si el valor contiene el texto buscado (sin distinguir mayúsculas)
+    private boolean coincide(String valor, String texto) {
+        return valor != null && valor.toLowerCase(LOCALE_CL).contains(texto);
+    }
+
+    // Obtiene desde la BD todas las reservas (el filtro activo se mantiene)
+    private void cargarReservas() {
+        try {
+            listaReservas.setAll(dao.obtenerTodos());
+        } catch (PersistenciaException | IllegalArgumentException e) {
+            mostrarError("Error al cargar las reservas: " + e.getMessage());
+        }
+    }
+
+    // Habilitar y deshabilitar campos según el subtipo
+    private void configurarCamposPorTipo() {
         String tipo = cbxTipoReserva.getValue();
 
         boolean esRetrato = "Retrato".equals(tipo);
         boolean esProducto = "Producto".equals(tipo);
 
-        // Habilitar y deshabilitar campos según el subtipo
         txtCantPersonas.setDisable(!esRetrato);
         cbxFondo.setDisable(!esRetrato);
         cbxEscala.setDisable(!esProducto);
         cbxEdicion.setDisable(!esProducto);
+    }
 
+
+    // Ingresar reserva
+    @FXML
+    private void ingresarReserva() {
+        if (edicionPendiente) {
+            mostrarError("Confirme o cancele la edición pendiente antes de ingresar una reserva nueva.");
+            return;
         }
 
+        try {
+            ReservaFoto reserva = construirReservaDesdeFormulario(null);
+            dao.inserta(reserva);
+
+            cargarReservas();
+            limpiarFormulario();
+            mostrarExito("¡Reserva registrada exitosamente! Código: " + reserva.getCodigo());
+
+        } catch (IllegalArgumentException e) {
+            // Validaciones del formulario o de las reglas de negocio del modelo
+            mostrarError(e.getMessage());
+        } catch (PersistenciaException e) {
+            mostrarError(e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+
+    // Editar reserva
+    @FXML
+    private void editarReserva() {
+
+        if (!edicionPendiente) {
+            // Paso 1: validar y pedir confirmación
+            String codigo = txtCodigoReserva.getText().trim();
+
+            if (codigo.isEmpty()) {
+                mostrarError("ERROR: Ingrese o seleccione el código de la reserva que desea editar.");
+                return;
+            }
+
+            try {
+                if (dao.obtenerReserva(codigo) == null) {
+                    mostrarError("ERROR: No existe una reserva con el código " + codigo + ".");
+                    return;
+                }
+                // Se valida el formulario ahora, para no pedir confirmación con datos inválidos
+                construirReservaDesdeFormulario(codigo);
+
+            } catch (IllegalArgumentException | PersistenciaException e) {
+                mostrarError(e.getMessage());
+                return;
+            }
+
+            edicionPendiente = true;
+            codigoEnEdicion = codigo;
+
+            // El código no se puede cambiar mientras se espera la confirmación
+            txtCodigoReserva.setDisable(true);
+            btnIngresarReserva.setDisable(true);
+            btnEliminarReserva.setDisable(true);
+            btnEditarReserva.setText("Confirmar");
+            btnCancelarEdicion.setVisible(true);
+            btnCancelarEdicion.setManaged(true);
+
+            mostrarInfo("¿Está seguro de que desea modificar la reserva " + codigo
+                    + "? Presione \"Confirmar\" para guardar los cambios.");
+
+        } else {
+            // Paso 2: confirmar y actualizar
+            try {
+                ReservaFoto reserva = construirReservaDesdeFormulario(codigoEnEdicion);
+                dao.actualizar(reserva);
+
+                String codigo = reserva.getCodigo();
+                restablecerEdicion();
+                limpiarFormulario();
+                cargarReservas();
+                mostrarExito("Reserva " + codigo + " actualizada correctamente.");
+
+            } catch (IllegalArgumentException | PersistenciaException e) {
+                mostrarError(e.getMessage());
+            }
+        }
+    }
 
     @FXML
-    private void ingresarReserva () {
-        // obtener datos generales
+    private void cancelarEdicion() {
+        restablecerEdicion();
+        mostrarInfo("Edición cancelada.");
+    }
+
+    // Método auxiliar: deja los botones y campos como estaban antes de editar
+    private void restablecerEdicion() {
+        edicionPendiente = false;
+        codigoEnEdicion = null;
+
+        txtCodigoReserva.setDisable(false);
+        btnIngresarReserva.setDisable(false);
+        btnEliminarReserva.setDisable(false);
+        btnEditarReserva.setText("Editar Reserva");
+        btnCancelarEdicion.setVisible(false);
+        btnCancelarEdicion.setManaged(false);
+    }
+
+    // Al presionar Enter en el campo "Código de la reserva" se cargan sus datos en el formulario
+    @FXML
+    private void buscarReservaParaEditar() {
+        String codigo = txtCodigoReserva.getText().trim();
+
+        if (codigo.isEmpty()) {
+            return;
+        }
+
+        try {
+            ReservaFoto reserva = dao.obtenerReserva(codigo);
+
+            if (reserva == null) {
+                mostrarError("ERROR: No existe una reserva con el código " + codigo + ".");
+                return;
+            }
+            cargarFormulario(reserva);
+            mostrarExito("Reserva encontrada correctamente.");
+
+        } catch (IllegalArgumentException | PersistenciaException e) {
+            mostrarError(e.getMessage());
+        }
+    }
+
+    // Eliminar reserva
+    @FXML
+    private void eliminarReserva() {
+        if (edicionPendiente) {
+            mostrarError("Confirme o cancele la edición pendiente antes de eliminar una reserva.");
+            return;
+        }
+
+        String codigo = txtCodigoReserva.getText().trim();
+
+        if (codigo.isEmpty()) {
+            mostrarError("ERROR: Ingrese o seleccione el código de la reserva que desea eliminar.");
+            return;
+        }
+
+        try {
+            ReservaFoto reserva = dao.obtenerReserva(codigo);
+
+            if (reserva == null) {
+                mostrarError("ERROR: No existe una reserva con el código " + codigo + ".");
+                return;
+            }
+
+            // Pedir confirmación antes de borrar
+            Alert alerta = new Alert(Alert.AlertType.CONFIRMATION,
+                    "¿Está seguro de que desea eliminar la reserva " + codigo
+                            + " del cliente " + reserva.getCliente().getNombre()
+                            + "?\nEsta acción no se puede deshacer.",
+                    ButtonType.YES, ButtonType.NO);
+            alerta.setTitle("Confirmar eliminación");
+            alerta.setHeaderText(null);
+            alerta.initOwner(tablaReservas.getScene().getWindow());
+
+            if (alerta.showAndWait().orElse(ButtonType.NO) != ButtonType.YES) {
+                mostrarInfo("Eliminación cancelada.");
+                return;
+            }
+
+            dao.eliminar(codigo);
+
+            limpiarFormulario();
+            cargarReservas();
+            mostrarExito("Reserva " + codigo + " eliminada correctamente.");
+
+        } catch (IllegalArgumentException | PersistenciaException e) {
+            mostrarError(e.getMessage());
+        }
+    }
+
+
+    // Métodos auxiliares del formulario
+    private ReservaFoto construirReservaDesdeFormulario(String codigoReserva) throws PersistenciaException {
         String tipo = cbxTipoReserva.getValue();
         String codigoCliente = txtCodigoCliente.getText().trim();
-        String cantidadTexto = txtCantSesiones.getText().trim();
+        String sesionesTexto = txtCantSesiones.getText().trim();
 
-        // validar campos obligatorios
-        if (tipo == null || codigoCliente.isEmpty() || cantidadTexto.isEmpty()) {
-            mostrarMensaje("Error: complete los campos obligatorios.", "#B83232");
-            return;
-
+        if (tipo == null || codigoCliente.isEmpty() || sesionesTexto.isEmpty()) {
+            throw new IllegalArgumentException("ERROR: complete los campos obligatorios.");
         }
 
-        // Validar cantidad de sesiones
-        int sesiones;
-        try {
-            sesiones = Integer.parseInt(cantidadTexto);
-        } catch (NumberFormatException e) {
-            mostrarMensaje("Error: La cantidad de sesiones debe ser un número.", "#B83232");
-            return;
-        }
-        if(sesiones <= 0) {
-            mostrarMensaje ("Error: La cantidad de sesiones debe ser mayor a cero.", "#B83232");
-            return;
-        }
-        // Validad cliente existente
-        Cliente cliente;
-        try {
-            cliente = clienteDao.obtenerClientes(codigoCliente);
-            if (cliente == null) {
-                mostrarMensaje("Error: No existe cliente con ese código.", "#B83232");
-                return;
-            }
-        } catch (PersistenciaException e) {
-            mostrarMensaje("Error al consultar cliente en la Base de Datos.", "#B83232");
-            e.printStackTrace();
-            return;
-        }
-        // Crear objeto
-        ReservaFoto reserva ;
+        int sesiones = leerEntero(sesionesTexto, "La cantidad de sesiones");
 
-        if(tipo.equals("Retrato")) {
-            // Obtener datos
+        // Validar cliente existente
+        Cliente cliente = clienteDao.obtenerClientes(codigoCliente);
+        if (cliente == null) {
+            throw new IllegalArgumentException("ERROR: No existe cliente con ese código.");
+        }
+
+        String codigo = codigoReserva == null ? "" : codigoReserva;
+        // Si no se elige estado, una reserva nueva queda "Pendiente"
+        String estado = cbxEstado.getValue() == null ? "Pendiente" : cbxEstado.getValue();
+
+        if (tipo.equals("Retrato")) {
             String personasTexto = txtCantPersonas.getText().trim();
             String fondo = cbxFondo.getValue();
-            if(personasTexto.isEmpty() || fondo == null) {
-                mostrarMensaje("Error: Complete los campos de la reserva Retrato.","#B83232");
-                return;
+
+            if (personasTexto.isEmpty() || fondo == null) {
+                throw new IllegalArgumentException("ERROR: Complete los campos de la reserva Retrato.");
             }
-            // Validar cantidad de personas
-            int personas;
-            try {
-                personas = Integer.parseInt(personasTexto);
-            } catch (NumberFormatException e) {
-                mostrarMensaje("Error: La cantidad de personas debe ser un número.", "#B83232");
-                return;
-            }
-            reserva = new Retrato("", sesiones, "Pendiente", cliente, personas, fondo);
+            int personas = leerEntero(personasTexto, "La cantidad de personas");
+            return new Retrato(codigo, sesiones, estado, cliente, personas, fondo);
 
         } else if (tipo.equals("Producto")) {
-            // Obtener datos
             String escala = cbxEscala.getValue();
             String edicion = cbxEdicion.getValue();
 
-            if(escala == null || edicion == null) {
-                mostrarMensaje("Error: Complete los campos de la reserva Retrato.","#B83232");
-                return;
+            if (escala == null || edicion == null) {
+                throw new IllegalArgumentException("ERROR: Complete los campos de la reserva Producto.");
             }
-            reserva = new Producto("", sesiones, "Pendiente", cliente, escala, edicion);
-        }else {
-            mostrarMensaje("Error: Tipo de reserva no válido.", "#B83232");
-            return;
+            return new Producto(codigo, sesiones, estado, cliente, escala, edicion);
         }
-        // Guardar la reserva en la BD
-        try {
-            dao.inserta(reserva);
-            mostrarMensaje("¡Reserva registrada exitosamente! Código: "+ reserva.getCodigo(), "#287A46");
 
-        }catch (PersistenciaException e) {
-            mostrarMensaje("Error al registrar la reserva en la Base de Datos.", "#B83232");
-            e.printStackTrace();
+        throw new IllegalArgumentException("ERROR: Tipo de reserva no válido.");
+    }
+
+    private int leerEntero(String texto, String nombreCampo) {
+        try {
+            return Integer.parseInt(texto);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("ERROR: " + nombreCampo + " debe ser un número entero.");
         }
     }
 
+    // Carga los datos de una reserva en el formulario
+    private void cargarFormulario(ReservaFoto reserva) {
+        txtCodigoReserva.setText(reserva.getCodigo());
+        cbxTipoReserva.setValue(reserva.getTipo());
+        txtCantSesiones.setText(String.valueOf(reserva.getCantSesiones()));
+        txtCodigoCliente.setText(reserva.getCliente().getCodigo());
+        cbxEstado.setValue(reserva.getEstado());
+
+        // Limpiar los campos específicos y completar solo los del subtipo
+        txtCantPersonas.clear();
+        cbxFondo.setValue(null);
+        cbxEscala.setValue(null);
+        cbxEdicion.setValue(null);
+
+        if (reserva instanceof Retrato retrato) {
+            txtCantPersonas.setText(String.valueOf(retrato.getPersonas()));
+            cbxFondo.setValue(capitalizar(retrato.getFondo()));
+        } else if (reserva instanceof Producto producto) {
+            cbxEscala.setValue(capitalizar(producto.getEscala()));
+            cbxEdicion.setValue(capitalizar(producto.getEdicion()));
+        }
+        configurarCamposPorTipo();
+    }
+
+    private void limpiarFormulario() {
+        txtCodigoReserva.clear();
+        cbxTipoReserva.setValue(null);
+        txtCantSesiones.clear();
+        txtCodigoCliente.clear();
+        cbxEstado.setValue(null);
+        txtCantPersonas.clear();
+        cbxFondo.setValue(null);
+        cbxEscala.setValue(null);
+        cbxEdicion.setValue(null);
+
+        configurarCamposPorTipo();
+        tablaReservas.getSelectionModel().clearSelection();
+    }
+
+    // Deja en mayúscula la primera letra (el modelo guarda "simple", el combo muestra "Simple")
+    private String capitalizar(String texto) {
+        if (texto == null || texto.isEmpty()) {
+            return texto;
+        }
+        return texto.substring(0, 1).toUpperCase() + texto.substring(1);
+    }
+
+
+    // Mensajes al usuario
     private void mostrarMensaje(String mensaje, String color) {
         lblMensajeError.setText(mensaje);
-        lblMensajeError.setStyle("-fx-text-fill: "+ color + ";");
+        lblMensajeError.setStyle("-fx-text-fill: " + color + ";");
+    }
+
+    private void mostrarError(String mensaje) {
+        mostrarMensaje(mensaje, COLOR_ERROR);
+    }
+
+    private void mostrarExito(String mensaje) {
+        mostrarMensaje(mensaje, COLOR_EXITO);
+    }
+
+    private void mostrarInfo(String mensaje) {
+        mostrarMensaje(mensaje, COLOR_INFO);
     }
 }
-
-
-
-
-
-
-
-
-
-

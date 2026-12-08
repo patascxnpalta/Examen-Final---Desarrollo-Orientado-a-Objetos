@@ -31,6 +31,12 @@ public class ClienteMySQLDAO implements ClienteDao {
     private static final String SQL_DELETE =
             "DELETE FROM cliente WHERE codigo = ?";
 
+    private static final String SQL_CONTAR_RESERVAS =
+            "SELECT COUNT(*) "
+                    + "FROM reserva_foto r "
+                    + "INNER JOIN cliente c ON r.id_cliente = c.id_cliente "
+                    + "WHERE c.codigo = ?";
+
     // Consulta todos los clientes de la Base de Datos,
     // convirtiéndolos en objetos
     @Override
@@ -169,6 +175,26 @@ public class ClienteMySQLDAO implements ClienteDao {
         }
     }
 
+    // Verifica si el cliente tiene reservas asociadas
+    @Override
+    public boolean tieneReservas(String codigo) throws PersistenciaException {
+        try (Connection con = ConexionBD.getConnection()) {
+            return contarReservas(con, codigo) > 0;
+        } catch (SQLException e) {
+            throw new PersistenciaException("Error al verificar las reservas del cliente " + codigo, e);
+        }
+    }
+
+
+    private int contarReservas(Connection con, String codigo) throws SQLException {
+        try (PreparedStatement ps = con.prepareStatement(SQL_CONTAR_RESERVAS)) {
+            ps.setString(1, codigo);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getInt(1) : 0;
+            }
+        }
+    }
 
     private Cliente crearCliente(ResultSet rs) throws SQLException{
         return  new Cliente(

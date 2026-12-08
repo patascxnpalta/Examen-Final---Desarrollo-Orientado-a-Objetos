@@ -18,6 +18,9 @@ public interface ClienteDao {
     // Actualiza tanto nombre como correo del cliente
     void actualizar(Cliente cliente) throws PersistenciaException;
 
+    // Indica si el cliente tiene al menos una reserva asociada (sin importar su estado)
+    boolean tieneReservas(String codigo) throws PersistenciaException;
+
     // Elimina el cliente que coincida con el codigo indicado
     void eliminar(String codigo) throws PersistenciaException;
 }
