@@ -1,6 +1,5 @@
 package cl.duoc.fotolumen.controller;
 
-import cl.duoc.fotolumen.dao.ClienteMySQLDAO;
 import cl.duoc.fotolumen.repository.ClienteRepository;
 import cl.duoc.fotolumen.dao.PersistenciaException;
 import cl.duoc.fotolumen.model.Cliente;
@@ -23,7 +22,7 @@ import java.io.IOException;
 public class ClientesController {
     // Conexión con operaciones de la tabla Cliente
     private final ClienteRepository clienteRepository =
-            new ClienteRepository(new ClienteMySQLDAO());
+            new ClienteRepository();
 
     private static final String COLOR_ERROR = "#B83232";
     private static final String COLOR_EXITO = "#287A46";
@@ -179,6 +178,8 @@ public class ClientesController {
                 txtCodigoCliente.setText(cliente.getCodigo());
                 txtNombreCliente.setText(cliente.getNombre());
                 txtCorreoCliente.setText(cliente.getCorreo());
+
+                txtCodigoCliente.setEditable(false);
             }
         });
 
@@ -294,7 +295,7 @@ public class ClientesController {
     private void cancelarEdicion() {
         restablecerEdicion();
         lblMensajeError.setText("Edición cancelada");
-        lblMensajeError.setTextFill(javafx.scene.paint.Color.web("#B83232"));
+        lblMensajeError.setTextFill(javafx.scene.paint.Color.web(COLOR_INFO));
     }
 
     // metodo auxiliar restablecer edición
@@ -306,6 +307,7 @@ public class ClientesController {
         btnCancelarEdicion.setManaged(false);
 
         btnRegistrarCliente.setDisable(false);
+        txtCodigoCliente.setEditable(true);
     }
 
     @FXML
@@ -320,6 +322,7 @@ public class ClientesController {
             if (cliente != null) {
                 txtNombreCliente.setText(cliente.getNombre());
                 txtCorreoCliente.setText(cliente.getCorreo());
+                txtCodigoCliente.setEditable(false);
                 lblMensajeError.setText("Validación exitosa: Cliente encontrado correctamente.");
                 lblMensajeError.setTextFill(javafx.scene.paint.Color.web("#287A46"));
             }else {

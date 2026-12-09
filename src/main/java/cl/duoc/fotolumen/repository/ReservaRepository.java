@@ -14,6 +14,10 @@ public class ReservaRepository {
     // ReservaRepository
     private final ReservaDAO reservaDAO;
 
+    public ReservaRepository() {
+        this.reservaDAO = new ReservaMySQLDAO();
+    }
+
     public ReservaRepository(ReservaDAO reservaDAO) {
         this.reservaDAO = Objects.requireNonNull(reservaDAO);
     }

@@ -1,7 +1,5 @@
 package cl.duoc.fotolumen.controller;
 
-import cl.duoc.fotolumen.dao.ClienteMySQLDAO;
-import cl.duoc.fotolumen.dao.ReservaMySQLDAO;
 import cl.duoc.fotolumen.repository.ClienteRepository;
 import cl.duoc.fotolumen.repository.ReservaRepository;
 import cl.duoc.fotolumen.dao.PersistenciaException;
@@ -117,13 +115,14 @@ public class ReservasController {
     private Button btnAvanzarEstado;
 
 
-    // Colecciones (observable) y acceso a datos (DAO)
+    // Colecciones y acceso a datos mediante Repository
     private final ObservableList<ReservaFoto> listaReservas = FXCollections.observableArrayList();
     private FilteredList<ReservaFoto> reservasFiltradas;
     private final ReservaRepository reservaRepository =
-            new ReservaRepository(new ReservaMySQLDAO());
+            new ReservaRepository();
+
     private final ClienteRepository clienteRepository =
-            new ClienteRepository(new ClienteMySQLDAO());
+            new ClienteRepository();
 
     // Control de la edición en dos pasos (editar -> confirmar)
     private boolean edicionPendiente = false;
@@ -408,6 +407,8 @@ public class ReservasController {
             btnEditarReserva.setText("Confirmar");
             btnCancelarEdicion.setVisible(true);
             btnCancelarEdicion.setManaged(true);
+            btnAvanzarEstado.setVisible(true);
+            btnAvanzarEstado.setManaged(true);
 
             mostrarInfo("¿Está seguro de que desea modificar la reserva " + codigo
                     + "? Presione \"Confirmar\" para guardar los cambios.");
@@ -463,6 +464,8 @@ public class ReservasController {
         String codigo = txtCodigoReserva.getText().trim();
 
         if (codigo.isEmpty()) {
+            btnAvanzarEstado.setVisible(false);
+            btnAvanzarEstado.setManaged(false);
             return;
         }
 
@@ -470,6 +473,8 @@ public class ReservasController {
             ReservaFoto reserva = reservaRepository.obtenerReserva(codigo);
 
             if (reserva == null) {
+                btnAvanzarEstado.setVisible(false);
+                btnAvanzarEstado.setManaged(false);
                 mostrarError("ERROR: No existe una reserva con el código " + codigo + ".");
                 return;
             }
@@ -687,8 +692,17 @@ public class ReservasController {
     @FXML
     private void avanzarEstado() {
         String codigo = txtCodigoReserva.getText().trim();
-        ReservaFoto reserva;
 
+        if (edicionPendiente) {
+            mostrarError("Confirme o cancele la edición pendiente antes de avanzar el estado.");
+            return;
+        }
+        if (codigo.isEmpty()) {
+            mostrarError("Seleccione una reserva.");
+            return;
+        }
+
+        ReservaFoto reserva;
         try {
             reserva = reservaRepository.obtenerReserva(codigo);
 
@@ -702,11 +716,6 @@ public class ReservasController {
             return;
         }
 
-
-        if (reserva == null) {
-            mostrarError("Seleccione una reserva.");
-            return;
-        }
         String siguienteEstado = obtenerSiguienteEstado(reserva.getEstado());
 
         if (siguienteEstado == null) {

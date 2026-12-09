@@ -1,8 +1,7 @@
 
 package cl.duoc.fotolumen.repository;
-
-import cl.duoc.fotolumen.dao.ClienteDao;
 import cl.duoc.fotolumen.dao.ClienteMySQLDAO;
+import cl.duoc.fotolumen.dao.ClienteDao;
 import cl.duoc.fotolumen.dao.PersistenciaException;
 import cl.duoc.fotolumen.model.Cliente;
 
@@ -14,6 +13,10 @@ public class ClienteRepository {
     // ClienteRepository
     private final ClienteDao clienteDao;
 
+    public ClienteRepository() {
+        this.clienteDao = new ClienteMySQLDAO();
+    }
+
     public ClienteRepository(ClienteDao clienteDao) {
         this.clienteDao = Objects.requireNonNull(clienteDao);
     }
@@ -21,6 +24,7 @@ public class ClienteRepository {
     public List<Cliente> obtenerTodos() throws PersistenciaException {
         return clienteDao.obtenerTodos();
     }
+
 
     public Cliente obtenerClientes(String codigo) throws PersistenciaException {
         return clienteDao.obtenerClientes(codigo);

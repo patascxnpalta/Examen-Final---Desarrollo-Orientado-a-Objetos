@@ -173,7 +173,7 @@ public class ReservaMySQLDAO implements ReservaDAO {
             throw new PersistenciaException(
                     "No se pudo actualizar la reserva: el cliente no está registrado", e);
         } catch (PersistenciaException e) {
-            throw new PersistenciaException("Error al actualizar la reserva, verifique que el cliente exista", e);
+            throw e;
         } catch (SQLException e) {
             throw new PersistenciaException("Error al actualizar la reserva.", e);
         }
@@ -183,10 +183,9 @@ public class ReservaMySQLDAO implements ReservaDAO {
     @Override
     public void eliminar(String codigo) throws PersistenciaException {
 
-        String query = "DELETE FROM reserva_foto WHERE codigo = ?";
 
         try (Connection conexion = ConexionBD.getConnection();
-             PreparedStatement del = conexion.prepareStatement(query)) {
+             PreparedStatement del = conexion.prepareStatement(SQL_DELETE)) {
 
             del.setString(1, codigo);
             int filas = del.executeUpdate();
