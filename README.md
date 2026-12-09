@@ -329,5 +329,16 @@ FotoLumen/
             ├── estiloTablaCliente.css
             ├── estiloTablaReserva.css
             └── images/
+```
 ---
+## Autoría
 
+Proyecto académico — **Examen Final, Desarrollo Orientado a Objetos**, Duoc UC.
+
+### Integrantes:
+#### LUCIANO ANTONIO ANDRADE LEON.
+#### JOSEFINA ISIDORA VÁSQUEZ GUZMÁN.
+
+
+### Docente:
+#### ARTURO ALEX VARGAS REYES.
