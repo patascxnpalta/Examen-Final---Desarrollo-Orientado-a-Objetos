@@ -61,7 +61,7 @@ Los parámetros de conexión se definen en
 ```java
 private static final String URL    = "jdbc:mysql://localhost:3306/reserva_fotos";
 private static final String USUARIO = "alumno_java2";
-private static final String CLAVE   = "duoc2026";
+private static final String CLAVE   = "TU_CLAVE_DE_MYSQL";
 ```
 
 Ajusta `URL`, `USUARIO` y `CLAVE` si tu entorno MySQL utiliza otro host, puerto o credenciales.
@@ -96,99 +96,127 @@ El modelo de datos de FotoLumen está formado por dos entidades, `CLIENTE` y `RE
 
 - **Relación:** `CLIENTE` **1 : N** `RESERVA_FOTO` — un cliente puede tener varias reservas (regla de negocio: máximo 5) y cada reserva pertenece a un único cliente. La relación se implementa mediante la clave foránea `id_cliente` de `reserva_foto`, que referencia a `cliente.id_cliente`.
 
-
+---
 ## 5. Script de creación de la base de datos
 
 Reproduce las dos tablas del diagrama de la sección 4: `CLIENTE` y `RESERVA_FOTO`, utilizando un diseño de tabla única para las reservas, con `tipo_reserva` como discriminador y los atributos propios de cada subtipo como columnas opcionales. Se mantienen las columnas y restricciones implementadas en el SQL de MySQL, respetando los tipos de datos y la obligatoriedad (`NOT NULL` o `NULL`) definidos.
 
 ```sql
--- =====================================================
--- FotoLumen - Esquema implementado en MySQL
--- =====================================================
+-- Consultar información de la conexión
+SELECT CURRENT_USER() AS usuario_autenticado,
+       USER() AS usuario_sesion,
+       VERSION() AS version_mysql,
+       @@port AS puerto;
 
+-- Crear base de datos
 CREATE DATABASE IF NOT EXISTS reserva_fotos
-    CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
+-- Crear usuario de conexión
+CREATE USER IF NOT EXISTS 'alumno_java2'@'localhost'
+IDENTIFIED BY 'TU_CLAVE_DE_MYSQL';
+
+-- Asignar permisos al usuario
+GRANT SELECT, INSERT, UPDATE, DELETE
+      ON reserva_fotos.*
+        TO 'alumno_java2'@'localhost';
+
+SHOW GRANTS FOR 'alumno_java2'@'localhost';
+
+-- Seleccionar base de datos
 USE reserva_fotos;
+SELECT CURRENT_USER(), DATABASE();
 
--- Tabla CLIENTE
+-- Creación de la tabla CLIENTE
 CREATE TABLE IF NOT EXISTS cliente (
-    id_cliente INT NOT NULL AUTO_INCREMENT,
-    codigo VARCHAR(8) NOT NULL,
-    nombre VARCHAR(50) NOT NULL,
-    correo VARCHAR(50) NOT NULL,
+  id_cliente INT NOT NULL AUTO_INCREMENT,
+  codigo VARCHAR(8) NOT NULL,
+  nombre VARCHAR(50) NOT NULL,
+  correo VARCHAR(50) NOT NULL,
 
-    CONSTRAINT pk_cliente PRIMARY KEY (id_cliente),
-    CONSTRAINT uq_cliente_codigo UNIQUE (codigo),
-    CONSTRAINT ck_cliente_nombre
-        CHECK (CHAR_LENGTH(TRIM(nombre)) > 0),
-    CONSTRAINT ck_cliente_correo
-        CHECK (correo REGEXP '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+[.][A-Za-z]{2,}$')
-);
+  CONSTRAINT pk_cliente PRIMARY KEY (id_cliente),
+  CONSTRAINT uq_cliente_codigo UNIQUE (codigo),
+  CONSTRAINT ck_cliente_nombre
+  CHECK (CHAR_LENGTH(TRIM(nombre)) > 0),
+  CONSTRAINT ck_cliente_correo
+  CHECK (correo REGEXP '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+[.][A-Za-z]{2,}$')
+  );
 
--- Modificación posterior de codigo para permitir NULL
+DESCRIBE cliente;
+SHOW CREATE TABLE cliente;
+
+-- Modificar codigo para permitir NULL
 ALTER TABLE cliente
-MODIFY codigo VARCHAR(8) NULL;
+  MODIFY codigo VARCHAR(8) NULL;
 
--- Tabla RESERVA_FOTO
+-- Consultar registros de CLIENTE
+SELECT * FROM cliente;
+
+SELECT codigo, nombre, correo
+FROM cliente
+ORDER BY codigo;
+
+-- Creación de la tabla RESERVA_FOTO
 CREATE TABLE IF NOT EXISTS reserva_foto (
-    id_reserva INT AUTO_INCREMENT PRIMARY KEY,
-    codigo VARCHAR(8) NOT NULL UNIQUE,
-    id_cliente INT NOT NULL,
+  id_reserva INT AUTO_INCREMENT PRIMARY KEY,
+  codigo VARCHAR(8) NOT NULL UNIQUE,
+  id_cliente INT NOT NULL,
 
-    tipo_reserva VARCHAR(20) NOT NULL,
-    cantidad_sesiones INT NOT NULL,
+  tipo_reserva VARCHAR(20) NOT NULL,
+  cantidad_sesiones INT NOT NULL,
 
-    cantidad_personas INT NULL,
-    fondo VARCHAR(20) NULL,
+  cantidad_personas INT NULL,
+  fondo VARCHAR(20) NULL,
 
-    escala VARCHAR(20) NULL,
-    edicion VARCHAR(20) NULL,
+  escala VARCHAR(20) NULL,
+  edicion VARCHAR(20) NULL,
 
-    estado VARCHAR(30) NOT NULL,
+  estado VARCHAR(30) NOT NULL,
 
-    FOREIGN KEY (id_cliente)
-        REFERENCES cliente(id_cliente),
+  FOREIGN KEY (id_cliente)
+  REFERENCES cliente(id_cliente),
 
-    CONSTRAINT ck_tipo_reserva
-        CHECK (tipo_reserva IN ('Retrato', 'Producto')),
+  CONSTRAINT ck_tipo_reserva
+  CHECK (tipo_reserva IN ('Retrato', 'Producto')),
 
-    CONSTRAINT ck_sesiones
-        CHECK (cantidad_sesiones > 0),
+  CONSTRAINT ck_sesiones
+  CHECK (cantidad_sesiones > 0),
 
-    CONSTRAINT ck_personas
-        CHECK (cantidad_personas IS NULL OR cantidad_personas BETWEEN 1 AND 500),
+  CONSTRAINT ck_personas
+  CHECK (cantidad_personas IS NULL OR cantidad_personas BETWEEN 1 AND 500),
 
-    CONSTRAINT ck_fondo
-        CHECK (fondo IS NULL OR fondo IN ('Simple', 'Especial')),
+  CONSTRAINT ck_fondo
+  CHECK (fondo IS NULL OR fondo IN ('Simple', 'Especial')),
 
-    CONSTRAINT ck_escala
-        CHECK (escala IS NULL OR escala IN ('Pequeña', 'Grande')),
+  CONSTRAINT ck_escala
+  CHECK (escala IS NULL OR escala IN ('Pequeña', 'Grande')),
 
-    CONSTRAINT ck_edicion
-        CHECK (edicion IS NULL OR edicion IN ('Básica', 'Avanzada'))
-);
+  CONSTRAINT ck_edicion
+  CHECK (edicion IS NULL OR edicion IN ('Básica', 'Avanzada'))
+  );
 
 -- Restricción para validar los atributos según el tipo de reserva
 ALTER TABLE reserva_foto
-ADD CONSTRAINT ck_atributos_tipo
-CHECK (
-    (
+  ADD CONSTRAINT ck_atributos_tipo
+    CHECK (
+      (
         tipo_reserva = 'Retrato'
-        AND cantidad_personas BETWEEN 1 AND 500
-        AND fondo IN ('Simple', 'Especial')
-        AND escala IS NULL
-        AND edicion IS NULL
-    )
-    OR
-    (
+          AND cantidad_personas BETWEEN 1 AND 500
+          AND fondo IN ('Simple', 'Especial')
+          AND escala IS NULL
+          AND edicion IS NULL
+        ) OR (
         tipo_reserva = 'Producto'
-        AND cantidad_personas IS NULL
-        AND fondo IS NULL
-        AND escala IN ('Pequeña', 'Grande')
-        AND edicion IN ('Básica', 'Avanzada')
-    )
-);
+          AND cantidad_personas IS NULL
+          AND fondo IS NULL
+          AND escala IN ('Pequeña', 'Grande')
+          AND edicion IN ('Básica', 'Avanzada')
+        )
+      );
+
+-- Consultar registros y estructura de RESERVA_FOTO
+SELECT * FROM reserva_foto;
+DESCRIBE reserva_foto;
 ```
 
 > **Nota sobre los tipos de datos:** el MER utiliza `NUMBER` y `VARCHAR2`, mientras que la implementación utiliza sus equivalentes en MySQL: `INT` y `VARCHAR`.
@@ -200,6 +228,8 @@ El esquema implementado presenta algunas diferencias respecto de la representaci
 - **Clave foránea:** en el MER aparece como `CLIENTE_id_cliente`, mientras que en MySQL se implementa como `id_cliente`, haciendo referencia a `cliente(id_cliente)`.
 - **Código del cliente:** inicialmente se declara como `VARCHAR(8) NOT NULL`, pero posteriormente se modifica mediante `ALTER TABLE` para permitir `NULL`. Esto permite que la aplicación inserte primero el cliente y genere su código `ENT-####` mediante un `UPDATE`.
 - **Restricciones:** además de las claves primarias, únicas y foráneas, se incorporan restricciones `CHECK` para validar los datos del cliente y las reservas, incluyendo la correspondencia entre los atributos de cada subtipo.
+- **Costo de la reserva:** No se incorpora una columna `costo_reserva` en la base de datos, ya que el valor se calcula automáticamente mediante el método `calcularValor()` de las clases del modelo, considerando el tipo de reserva y sus características. Por lo tanto, el costo se obtiene a partir de la lógica de negocio y no necesita almacenarse como un dato independiente.
+- **Usuario y permisos de conexión:** se crea el usuario alumno_java2 para establecer la conexión entre la aplicación y MySQL. Se le asignan los permisos SELECT, INSERT, UPDATE y DELETE exclusivamente sobre la base de datos reserva_fotos, necesarios para realizar las operaciones de consulta y modificación de registros.
 ---
 ## 6. Principales funcionalidades implementadas
 ### Gestión de clientes
@@ -261,7 +291,9 @@ Base de datos MySQL
 ### Árbol de directorios
 
 ```
-Examen-Final---Desarrollo-Orientado-a-Objetos/
+FotoLumen/
+├── .gitignore
+├── MER_normalizado.jpg
 ├── pom.xml
 ├── README.md
 └── src/
